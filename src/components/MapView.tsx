@@ -11,7 +11,7 @@ const MapView = ({ onMapClick }: MapViewProps) => {
   const mapRef = useRef<L.Map | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Map creation bullshit, only runs once on mount
+  // Map creation which includes click hadnling, runs once on component mount
   useEffect(() => {
     // If map already exists or the div isn't ready, stop.
     if (!containerRef.current || mapRef.current) return;

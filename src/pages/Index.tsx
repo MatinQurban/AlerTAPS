@@ -1,12 +1,24 @@
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import MapView from "../components/MapView";
+import ReportForm from "../components/ReportForm";
 
 const Index = () => {
+    const [isFormOpen, setIsFormOpen] = useState(false);
+    const [activeCoords, setActiveCoords] = useState<{ lat: number; lng: number } | null>(null);
+
     const handleMapClick = useCallback((lat: number, lng: number) => {
         console.log(`TAPS Sighting Reported at Latitude: ${lat}, Longitude: ${lng}`);
-        alert(`Reporting TAPS at: \nLat: ${lat.toFixed(4)} \nLng: ${lng.toFixed(4)}`);
+        // for testing --vv
+        // alert(`Reporting TAPS at: \nLat: ${lat.toFixed(4)} \nLng: ${lng.toFixed(4)}`);
+        setActiveCoords({ lat, lng });
+        setIsFormOpen(true);
     }, []);
 
+    const handleReportSubmit = (reportData: any) => {
+        console.log("New TAPS Report:", reportData);
+        setIsFormOpen(false);
+        // TODO: save report to some backend and/or have state management
+    }
 
     return (
     <div className="flex flex-col h-screen w-screen bg-slate-900 overflow-hidden">
@@ -21,6 +33,15 @@ const Index = () => {
         <main className="flex relative">
         <MapView onMapClick={handleMapClick}/>
         </main>
+
+        {/* Report Form */}
+        <ReportForm
+            isOpen={isFormOpen}
+            onClose={() => setIsFormOpen(false)}
+            lat={activeCoords?.lat || null}
+            lng={activeCoords?.lng || null}
+            onSubmit={handleReportSubmit}
+        />
     </div>
     );
 };
