@@ -1,8 +1,10 @@
 import { useCallback, useState } from "react";
+import { useReports } from "../context/ReportsContext";
 import MapView from "../components/MapView";
 import ReportForm from "../components/ReportForm";
 
 const Index = () => {
+    const { addReport } = useReports(); 
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [activeCoords, setActiveCoords] = useState<{ lat: number; lng: number } | null>(null);
 
@@ -16,6 +18,7 @@ const Index = () => {
 
     const handleReportSubmit = (reportData: any) => {
         console.log("New TAPS Report:", reportData);
+        addReport(reportData);
         setIsFormOpen(false);
         // TODO: save report to some backend and/or have state management
     }
