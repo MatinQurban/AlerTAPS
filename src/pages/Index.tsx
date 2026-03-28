@@ -33,7 +33,7 @@ const Index = () => {
         </header>
 
         {/* Map Container */}
-        <main className="flex relative">
+        <main className="flex relative z-0">
         <MapView onMapClick={handleMapClick}/>
         </main>
 
