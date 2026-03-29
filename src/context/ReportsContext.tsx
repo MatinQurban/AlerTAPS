@@ -7,6 +7,7 @@ interface Report {
     lng: number;
     type: string;
     timestamp: number;
+    reportedBy: string;
 }
 
 // Define the shape of our context
@@ -19,14 +20,21 @@ interface ReportsContextType {
 const ReportsContext = createContext<ReportsContextType | undefined>(undefined);
 
 export const ReportsProvider = ({ children }: { children: React.ReactNode }) => {
-    const [reports, setReports] = useState<Report[]>([]); // generated as empty array, but will be loaded from localStorage on mount
+    const [reports, setReports] = useState<Report[]>(() => {
+        if (typeof window === 'undefined') return [];
 
-    // For now I'll just load and save reports to localStorage, but this should be swapped out for an API/backend or something
-    useEffect(() => {
         const storedReports = localStorage.getItem('reports');
-        if (storedReports) setReports(JSON.parse(storedReports));
-    }, []);
+        if (!storedReports) return [];
 
+        try {
+            return JSON.parse(storedReports);
+        } catch (error) {
+            console.error('Invalid stored reports, initializing empty array', error);
+            return [];
+        }
+    });
+
+    // Keep localStorage in sync with the current report list
     useEffect(() => {
         localStorage.setItem('reports', JSON.stringify(reports));
     }, [reports]);

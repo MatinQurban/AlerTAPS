@@ -41,6 +41,7 @@ const MapView = ({ onMapClick }: MapViewProps) => {
         return () => {
             map.off(); // Remove event listeners
             mapRef.current = null;
+            markersRef.current = null; // Reset so remounts (e.g. React Strict Mode) attach a new layer group to the new map
             map.remove(); // Properly remove the map instance
         };
     }, [onMapClick]);
@@ -49,17 +50,27 @@ const MapView = ({ onMapClick }: MapViewProps) => {
     // Adding markers for reports, runs every time the reports data changes
     useEffect(() => {
         const map = mapRef.current;
-        if (!map) return;
-        
-        if(!markersRef.current) {
+        if (!map) {
+            console.log('[MapView] map not initialized yet, skipping markers');
+            return;
+        }
+
+        console.log('[MapView] rendering markers, report count:', reports.length);
+
+        if (!markersRef.current) {
             markersRef.current = L.layerGroup().addTo(map); // Create a new layer group for markers if it doesn't exist
         }
-        markersRef.current?.clearLayers(); // Clear all old markers before adding new ones
+        markersRef.current.clearLayers(); // Clear all old markers before adding new ones
 
         // Loop through reports and add markers
         reports.forEach(report => {
-            const ageInMinutes = (Date.now() - new Date(report.timestamp).getTime()) / (1000 * 60);
-            const opacity = ageInMinutes < 20 ? 1 : Math.max(0.2, 1 - (ageInMinutes - 20) / 100); // Fade out after 20 min, fully fadedthanahoe at 2 hours
+            const timestamp = typeof report.timestamp === 'string' ? Number(report.timestamp) : report.timestamp;
+            const reportDate = new Date(timestamp);
+            const ageInMinutes = (Date.now() - reportDate.getTime()) / (1000 * 60);
+            const opacity = ageInMinutes < 20 ? 1 : Math.max(0.2, 1 - (ageInMinutes - 20) / 100); // Fade out after 20 min, fully gone at 2 hours
+
+            // console.log(`Opacity for report at ${report.lat}, ${report.lng} is ${opacity.toFixed(2)} (age: ${ageInMinutes.toFixed(1)} min)`);
+            console.log('[MapView] add marker', report);
             
             const marker = L.marker([report.lat, report.lng], {
                 icon: L.divIcon({
@@ -72,14 +83,14 @@ const MapView = ({ onMapClick }: MapViewProps) => {
             marker.bindPopup(`
                 <div class="text-slate-900 p-2 rounded bg-amber-500">
                     <strong> ${report.type}</strong><br/>
-                    <span class="text-xs text-slate-500">${new Date(report.timestamp).toLocaleString()}</span>
+                    <span class="text-xs text-slate-500">${reportDate.toLocaleString()}</span>
                     </div>
                     `);
 
             marker.addTo(markersRef.current!);
         });
 
-    }, [reports, mapRef.current]); // Re-run this effect whenever the reports data changes
+    }, [reports]); // Re-run this effect whenever the reports data changes
 
     return <div ref={containerRef} className="w-full h-full min-h-[500px]" />;
 };

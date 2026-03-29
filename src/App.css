@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
+/* CSS from Vite's default "hello world" template, I'm too lazy and scared to change it */
 .counter {
   font-size: 16px;
   padding: 5px 10px;

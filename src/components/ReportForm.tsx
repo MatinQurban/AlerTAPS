@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useIdentity } from '../context/IdentityContext';
 
 interface ReportFormProps {
     isOpen: boolean;
@@ -10,7 +11,9 @@ interface ReportFormProps {
 
 const ReportForm = ({ isOpen, onClose, lat, lng, onSubmit }: ReportFormProps) => {
     const [type, setType] = useState('White Truck');
-    
+    const { identity, incrementReportCount } = useIdentity();
+
+
     if(!isOpen) return null;
 
     return (
@@ -27,6 +30,13 @@ const ReportForm = ({ isOpen, onClose, lat, lng, onSubmit }: ReportFormProps) =>
             Location: {lat?.toFixed(4)}, {lng?.toFixed(4)}
         </p>
 
+        {/* User Identity and Report Count */}
+        <div className="mb-6 p-4 bg-slate-700 rounded-lg inline-block">
+            <p className="text-sm text-slate-300">Reporting as: <span className="font-semibold text-amber-500">{identity?.nickname || "Anonymous Slug"}</span></p>
+            <p className="text-sm text-slate-300">Total Reports Made: <span className="font-semibold text-amber-500">{identity?.reportCount || 0}</span></p>
+        </div>
+
+        {/* Report Type Selection and Submit Button */}
         <div className="space-y-4">
             <div>
             <label className="block text-xs font-semibold text-slate-500 uppercase mb-2">Vehicle Type</label>
@@ -43,7 +53,11 @@ const ReportForm = ({ isOpen, onClose, lat, lng, onSubmit }: ReportFormProps) =>
             </div>
 
             <button 
-            onClick={() => onSubmit({ lat, lng, type, timestamp: Date.now() })}
+            onClick={() => {
+                onSubmit({ lat, lng, type, timestamp: Date.now(), reportedBy: identity?.nickname ?? "Anonymous Slug" });
+                incrementReportCount();
+                onClose();
+                }}
             className="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-4 rounded-xl transition-colors"
             >
             Submit Report
