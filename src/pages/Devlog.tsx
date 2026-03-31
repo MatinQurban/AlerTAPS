@@ -5,33 +5,37 @@ const Devlog = () => {
 
 ---
 
-## TODO (Next)
-
-- [ ] Better marker UI (custom SVG, category colors)
-- [ ] Marker clustering at lower zoom levels
-- [ ] Report details drawer: show recent activity / history
-- [ ] Add "Report reviewed" state (optional moderation flow)
-- [ ] Add "Edit/Delete my report" (if/when users/auth exist)
-
-## In Progress
+## Completed
 
 - [x] Campus-locked map + bounds validation (initial)
-- [x] Frosted bottom drawers for forms/search/details
-- [x] High-contrast dark mode (HSL slate-900 / amber-500)
-- [x] Simple user identity system (anonymous slug)
-- [x] Soft placement bounds, prevents placing markers outside campus area.
+- [x] UI is dogshitttt, do it better. (AI helped me here a ton icl, design is hard. solicit feedback)
+- [x] Menu for forms/search/details
+- [x] High-contrast dark sigma mode (HSL slate-900 / amber-500, CartoDB map texture? Solicit feedback on this)
+- [x] simple user identity system (do it kinda like wizard101; random first name from list, random last name from list)
+- [x] Soft placement bounds, prevents placing markers outside campus area (like in fkn Tahiti, that was a headache. don't ask).
+- [x] Delete reports, only can be done by person who submitted the report
+- [x] Search function... kinda
 
-## Ideas (Parking Enforcement UX)
+## TODO / In Progress
 
-- [ ] Quick filters: type (truck/motorcycle/foot/other)
-- [ ] Proximity mode: highlight nearest active reports
-- [ ] Accessibility pass: keyboard navigation + contrast audits
+- Better marker UI, rn its just the alarm emoji lmfao (make custom SVG, category colors)
+- Marker clustering at lower zoom levels.. either consolidate or don't allow clicks of others' markers
+- Report details menu on the side: show recent activity / history
+- Improve search
+- Add user inputted pictures? On top of type/location/timestamp, might help with trustworthiness if ppl see the TAPS car on the report.
+- Forum on the contact/feedback page so people can interact with eachothers ideas' (maybe only for the test group)
+- Probably not smart putting this here but add security limits; don't let a troll bust all over the map with like 10 morbillion reports at once
 
-## Notes
+## Ideas
 
-### 2026-03-30
-- Switching from infinite world map to a campus-locked. I don't want reports all the way in fkn bakersfield lol.
-- Add soft placement bounds, prevents placing markers outside campus area.
+- Figure out how to turn this into an app, nobody wants to go to a website to do this, should be mobile/phone accessible. Make website/app sync
+- Scrape social media for taps reports and auto report on the site?
+- Gamification/Socialization; If people find a report is more/less trustworthy they can upvote it, maybe have gradient colors based on trustworthiness score. Rank trustworthy reporters (comes later if I decide to make ppl log in)
+- Map is hard to read, highlight parking structures or add an indicator somehow
+    - Convert “Sighted at {LAT, LONG}” to “Sighted at East Remote”. Can still have lat long but want to make it user friendlier. Create bounding boxes of lots? If report is outside the box, “sighed *near* east remote”
+- Figure out a better identity/user system. I don't want to make people login, but I also don't want 100% anonymous posts. Pseudo name for each person? Auto-generate? How would I keep track of people if they don't tie themselves to an account? Is this how cookies work? More research required.
+- Far Future: PREDICTION!!! ML implementation? predict next location of TAPS officers based on previous paths (thought process being when they are at your lot it's already too late).. how df would I even start on this. Need lots of data.
+
 `;
 
   return (
