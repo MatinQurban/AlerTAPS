@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
+/* eslint-disable react-refresh/only-export-components -- context module exports provider + hook */
+import React, { createContext, useContext, useState } from "react";
 import { generateNickname } from "../utils/identity";
 
 interface Identity {
@@ -7,35 +8,44 @@ interface Identity {
 }
 
 interface IdentityContextType {
-    identity: Identity | null;
+    identity: Identity;
     incrementReportCount: () => void;
 }
 
 const IdentityContext = createContext<IdentityContextType | null>(null);
 
-export const IdentityProvider = ({ children }: { children: React.ReactNode }) => {
-    const [identity, setIdentity] = useState<Identity | null>(null);
-
-    useEffect(() => {
-        // generate a nickname and load report count from localStorage every time system loads
-        const saved = localStorage.getItem("user-identity");
-        if (saved) {
-            setIdentity(JSON.parse(saved));
-        } else {
-            const newIdentity = {
-                nickname: generateNickname(),
-                reportCount: 0
-            };
-            setIdentity(newIdentity);
-            localStorage.setItem("user-identity", JSON.stringify(newIdentity));
+function readOrCreateIdentity(): Identity {
+    const saved = localStorage.getItem("user-identity");
+    if (saved) {
+        try { // parse the saved identity from localStorage
+            const parsed = JSON.parse(saved) as Identity;
+            if (
+                typeof parsed?.nickname === "string" &&
+                typeof parsed?.reportCount === "number"
+            ) {
+                return parsed;
+            }
+        } catch {
+            /* fall through */
         }
-    }, []);
+    }
+    const newIdentity: Identity = { // if no identity is found, create a new one
+        nickname: generateNickname(),
+        reportCount: 0,
+    };
+    localStorage.setItem("user-identity", JSON.stringify(newIdentity));
+    return newIdentity;
+}
+
+export const IdentityProvider = ({ children }: { children: React.ReactNode }) => {
+    const [identity, setIdentity] = useState<Identity>(() => readOrCreateIdentity());
 
     const incrementReportCount = () => {
-        if (!identity) return;
-        const updatedIdentity = { ...identity, reportCount: identity.reportCount + 1 };
-        setIdentity(updatedIdentity);
-        localStorage.setItem("user-identity", JSON.stringify(updatedIdentity));
+        setIdentity((prev) => {
+            const updatedIdentity = { ...prev, reportCount: prev.reportCount + 1 };
+            localStorage.setItem("user-identity", JSON.stringify(updatedIdentity));
+            return updatedIdentity;
+        });
     };
 
     return (
@@ -43,10 +53,10 @@ export const IdentityProvider = ({ children }: { children: React.ReactNode }) =>
             {children}
         </IdentityContext.Provider>
     );
-}
+};
 
 export const useIdentity = () => {
     const context = useContext(IdentityContext);
     if (!context) throw new Error("useIdentity must be used within an IdentityProvider");
     return context;
-}
+};

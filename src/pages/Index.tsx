@@ -1,12 +1,19 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useReports } from "../context/ReportsContext";
 import MapView from "../components/MapView";
 import ReportForm from "../components/ReportForm";
+import SiteHeader from "../components/SiteHeader";
+import ReportSearchDrawer from "../components/ReportSearchDrawer";
+import ReportDetailsDrawer from "../components/ReportDetailsDrawer";
+import type { NewReport } from "../types/report";
+import type { Report } from "../types/report";
 
 const Index = () => {
-    const { addReport } = useReports(); 
+    const { addReport, reports, isLoading, isError, errorMessage } = useReports();
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [activeCoords, setActiveCoords] = useState<{ lat: number; lng: number } | null>(null);
+    const [searchQuery, setSearchQuery] = useState("");
+    const [selectedReport, setSelectedReport] = useState<Report | null>(null);
 
     const handleMapClick = useCallback((lat: number, lng: number) => {
         console.log(`TAPS Sighting Reported at Latitude: ${lat}, Longitude: ${lng}`);
@@ -16,36 +23,85 @@ const Index = () => {
         setIsFormOpen(true);
     }, []);
 
-    const handleReportSubmit = (reportData: any) => {
+    const handleReportSubmit = async (reportData: NewReport) => {
         console.log("New TAPS Report:", reportData);
-        addReport(reportData);
-        setIsFormOpen(false);
-        // TODO: save report to some backend and/or have state management
-    }
+        await addReport(reportData);
+    };
+
+    const searchResults = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        if (!q) return [];
+
+        return reports
+            .filter((r) => `${r.type} ${r.reportedBy}`.toLowerCase().includes(q))
+            .slice(0, 12);
+    }, [reports, searchQuery]);
+
+    const isSearchOpen = searchQuery.trim().length > 0;
 
     return (
-    <div className="flex flex-col h-screen w-screen bg-slate-900 overflow-hidden">
-        {/* Header */}
-        <header className="p-4 border-b border-slate-700">
-        <h1 className="text-2xl font-black text-amber-500 tracking-tighter">
-            AlerTAPS
-        </h1>
-        </header>
+        <div className="relative w-screen h-screen overflow-hidden bg-[hsl(222_47%_11%)]">
+            <SiteHeader
+                showSearch={true}
+                searchQuery={searchQuery}
+                onSearchQueryChange={setSearchQuery}
+                onSearchClear={() => setSearchQuery("")}
+            />
 
-        {/* Map Container */}
-        <main className="flex relative z-0">
-        <MapView onMapClick={handleMapClick}/>
-        </main>
+            <main className="absolute inset-0 z-0">
+                <MapView
+                    onMapClick={handleMapClick}
+                    searchQuery={searchQuery}
+                    selectedReport={selectedReport}
+                    onReportClick={(r) => setSelectedReport(r)}
+                />
+            </main>
 
-        {/* Report Form */}
-        <ReportForm
-            isOpen={isFormOpen}
-            onClose={() => setIsFormOpen(false)}
-            lat={activeCoords?.lat || null}
-            lng={activeCoords?.lng || null}
-            onSubmit={handleReportSubmit}
-        />
-    </div>
+            {isLoading ? (
+                <div className="absolute top-[72px] left-4 z-[850] px-3 py-2 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xl text-xs text-white/70">
+                    Loading reports...
+                </div>
+            ) : null}
+
+            {isError && errorMessage ? (
+                <div className="absolute top-[72px] left-4 z-[850] px-3 py-2 rounded-2xl bg-red-500/15 border border-red-500/30 backdrop-blur-xl text-xs text-red-200">
+                    {errorMessage}
+                </div>
+            ) : null}
+
+            {/* Search results drawer */}
+            <ReportSearchDrawer
+                isOpen={isSearchOpen}
+                query={searchQuery}
+                reports={searchResults}
+                onClose={() => setSearchQuery("")}
+                onSelectReport={(r) => {
+                    setSelectedReport(r);
+                    setSearchQuery("");
+                }}
+            />
+
+            {/* Report details drawer */}
+            <ReportDetailsDrawer
+                isOpen={selectedReport != null}
+                report={selectedReport}
+                onClose={() => setSelectedReport(null)}
+                onReportHere={(lat, lng) => {
+                    setSelectedReport(null);
+                    setActiveCoords({ lat, lng });
+                    setIsFormOpen(true);
+                }}
+            />
+
+            {/* Report form drawer */}
+            <ReportForm
+                isOpen={isFormOpen}
+                onClose={() => setIsFormOpen(false)}
+                lat={activeCoords?.lat || null}
+                lng={activeCoords?.lng || null}
+                onSubmit={handleReportSubmit}
+            />
+        </div>
     );
 };
 

@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Reports: tighten before production (e.g. require Firebase Auth).
+    match /reports/{reportId} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasAll(['lat', 'lng', 'type', 'timestamp', 'reportedBy'])
+        && request.resource.data.lat is number
+        && request.resource.data.lng is number
+        && request.resource.data.type is string
+        && request.resource.data.timestamp is number
+        && request.resource.data.reportedBy is string;
+      allow update, delete: if false;
+    }
+  }
+}

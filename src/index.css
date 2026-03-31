@@ -3,6 +3,21 @@
 @tailwind components;
 @tailwind utilities;
 
+/* App theme + global typography */
+:root {
+  --slate-900: hsl(222 47% 11%);
+  --slate-800: hsl(222 47% 15%);
+  --slate-700: hsl(222 34% 20%);
+  --slate-600: hsl(217 33% 27%);
+  --amber-500: hsl(37 95% 55%);
+  --amber-400: hsl(34 94% 50%);
+
+  --text-on-dark: hsl(210 40% 98%);
+  --text-dim: hsl(215 18% 65%);
+
+  color-scheme: dark;
+}
+
 /* CSS from Vite's default "hello world" template, I'm too lazy and scared to change it */
 
 :root {
@@ -58,11 +73,11 @@
 }
 
 #root {
-  width: 1126px;
-  max-width: 100%;
+  width: 100%;
+  max-width: none;
   margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
+  text-align: left;
+  border-inline: none;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
@@ -71,13 +86,18 @@
 
 body {
   margin: 0;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto,
+    Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+  background: var(--slate-900);
+  color: var(--text-on-dark);
 }
 
 h1,
 h2 {
-  font-family: var(--heading);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto,
+    Helvetica, Arial;
   font-weight: 500;
-  color: var(--text-h);
+  color: var(--text-on-dark);
 }
 
 h1 {
@@ -107,12 +127,92 @@ code,
   font-family: var(--mono);
   display: inline-flex;
   border-radius: 4px;
-  color: var(--text-h);
+  color: var(--text-on-dark);
 }
 
 code {
   font-size: 15px;
   line-height: 135%;
   padding: 4px 8px;
-  background: var(--code-bg);
+  background: rgba(245, 158, 11, 0.15);
+}
+
+/* Leaflet custom marker */
+.aler-marker {
+  width: 34px;
+  height: 34px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+}
+
+.aler-marker::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 9999px;
+  border: 2px solid rgba(245, 158, 11, 0.55);
+  animation: aler-marker-pulse 1.6s infinite ease-out;
+}
+
+.aler-marker__badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  color: var(--amber-500);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.aler-marker__hint {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 7px;
+  border-radius: 9999px;
+  background: rgba(2, 6, 23, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 11px;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 140ms ease-out;
+  pointer-events: none;
+}
+
+.aler-marker:hover .aler-marker__hint {
+  opacity: 1;
+}
+
+@keyframes aler-marker-pulse {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.6;
+  }
+  60% {
+    transform: scale(1.2);
+    opacity: 0.15;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+@keyframes alerDrawerIn {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0%);
+  }
 }

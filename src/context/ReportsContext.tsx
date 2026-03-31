@@ -1,52 +1,133 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+/* eslint-disable react-refresh/only-export-components -- context module exports provider + hook */
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import {
+    addDoc,
+    collection,
+    limit,
+    onSnapshot,
+    orderBy,
+    query,
+    type QueryDocumentSnapshot,
+} from 'firebase/firestore';
+import { getFirestoreDb, isFirebaseConfigured } from '../lib/firebase';
+import type { NewReport, Report } from '../types/report';
 
-// What a report object will look like
-interface Report {
-    id: string;
-    lat: number;
-    lng: number;
-    type: string;
-    timestamp: number;
-    reportedBy: string;
-}
+const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
+const REPORTS_LIMIT = 200;
 
 // Define the shape of our context
 interface ReportsContextType {
-    reports: Report[]; // List of all reports
-    addReport: (report: Omit<Report, 'id'>) => void; // Function to add a new report, without the 'id' since user dk it
+    reports: Report[];
+    addReport: (report: NewReport) => Promise<void>; 
+    isLoading: boolean;
+    isError: boolean;
+    errorMessage: string | null;
 }
 
 // Create the context with default values
 const ReportsContext = createContext<ReportsContextType | undefined>(undefined);
 
+// Map the Firestore documents to the Report type
+function mapDocsToReports(docs: QueryDocumentSnapshot[]): Report[] {
+    const minTs = Date.now() - TWO_HOURS_MS;
+    return docs
+        .map((docSnap) => {
+            const d = docSnap.data();
+            return {
+                id: docSnap.id,
+                lat: d.lat,
+                lng: d.lng,
+                type: d.type,
+                timestamp: d.timestamp,
+                reportedBy: d.reportedBy,
+            } as Report;
+        })
+        .filter(
+            (r) =>
+                typeof r.lat === 'number' &&
+                typeof r.lng === 'number' &&
+                typeof r.timestamp === 'number' &&
+                r.timestamp > minTs
+        );
+}
+
 export const ReportsProvider = ({ children }: { children: React.ReactNode }) => {
-    const [reports, setReports] = useState<Report[]>(() => {
-        if (typeof window === 'undefined') return [];
+    const configured = isFirebaseConfigured();
+    const [reports, setReports] = useState<Report[]>([]);
+    const [isLoading, setIsLoading] = useState(configured);
+    const [isError, setIsError] = useState(!configured);
+    const [errorMessage, setErrorMessage] = useState<string | null>(
+        !configured ? 'Firebase is not configured. Add VITE_FIREBASE_* variables to .env' : null
+    );
 
-        const storedReports = localStorage.getItem('reports');
-        if (!storedReports) return [];
-
-        try {
-            return JSON.parse(storedReports);
-        } catch (error) {
-            console.error('Invalid stored reports, initializing empty array', error);
-            return [];
-        }
-    });
-
-    // Keep localStorage in sync with the current report list
     useEffect(() => {
-        localStorage.setItem('reports', JSON.stringify(reports));
-    }, [reports]);
+        if (!configured) {
+            return;
+        }
 
-    const addReport = (report: Omit<Report, 'id'>) => {
-        const newReport = { ...report, 
-            id: Date.now().toString() + "_" + Math.random().toString(36).substr(2, 9) }; // Generate a simple unique ID
-        setReports(prev => [...prev, newReport]);
+        let unsub: (() => void) | undefined;
+        try { // fetch reports from Firestore
+            const db = getFirestoreDb();
+            // create a query to get the latest reports from Firestore, equivalent to SELECT * FROM reports ORDER BY timestamp DESC LIMIT 200
+            const q = query(
+                collection(db, 'reports'),
+                orderBy('timestamp', 'desc'),
+                limit(REPORTS_LIMIT)
+            );
+            // subscribe to the query and update the reports state when the data changes
+            unsub = onSnapshot(
+                q,
+                (snapshot) => {
+                    setIsLoading(false);
+                    setIsError(false);
+                    setErrorMessage(null);
+                    setReports(mapDocsToReports(snapshot.docs));
+                },
+                (err) => {
+                    console.error('[Reports]', err);
+                    setIsLoading(false);
+                    setIsError(true);
+                    setErrorMessage(err.message);
+                }
+            );
+        } catch (e) { // catch any errors that occur when fetching reports from Firestore
+            const msg = e instanceof Error ? e.message : String(e);
+            queueMicrotask(() => {
+                setIsLoading(false);
+                setIsError(true);
+                setErrorMessage(msg);
+            });
+        }
+
+        return () => {
+            unsub?.(); // unsubscribe from the Firestore chungus listener when the component unmounts
+        };
+    }, [configured]); // useEffect to fetch reports from Firestore, runs once on component mount aka when the configured state changes (i.e. when the Firebase configuration is done)
+
+    // remove reports older than 2 hours even when Firestore has no new writes
+    useEffect(() => {
+        const interval = setInterval(() => { // set an interval to remove reports older than 2 hours every minute
+            const minTs = Date.now() - TWO_HOURS_MS;
+            setReports((prev) => prev.filter((r) => r.timestamp > minTs));
+        }, 60_000);
+        return () => clearInterval(interval);
+    }, []); 
+
+    const addReport = async (report: NewReport) => {
+        const db = getFirestoreDb();
+        await addDoc(collection(db, 'reports'), {
+            lat: report.lat,
+            lng: report.lng,
+            type: report.type,
+            timestamp: report.timestamp,
+            reportedBy: report.reportedBy,
+        });
     };
 
     return (
-        <ReportsContext.Provider value={{ reports, addReport }}>
+        <ReportsContext.Provider
+            value={{ reports, addReport, isLoading, isError, errorMessage }}
+        >
             {children}
         </ReportsContext.Provider>
     );

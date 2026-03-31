@@ -1,18 +1,41 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useReports } from '../context/ReportsContext';
+import type { Report } from '../types/report';
 
 interface MapViewProps {
     // For things like grabbing clicks and adding markers
     onMapClick: (lat: number, lng: number) => void;
+    searchQuery?: string;
+    selectedReport?: Report | null;
+    onReportClick?: (report: Report) => void;
 }
 
-const MapView = ({ onMapClick }: MapViewProps) => {
+function escapeHtml(s: string) {
+    return s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+}
+
+const MapView = ({
+    onMapClick,
+    searchQuery,
+    selectedReport,
+    onReportClick,
+}: MapViewProps) => {
     const mapRef = useRef<L.Map | null>(null);
     const containerRef = useRef<HTMLDivElement>(null);
     const markersRef = useRef<L.LayerGroup | null>(null);
     const { reports } = useReports();
+
+    const visibleReports = useMemo(() => {
+        const q = (searchQuery ?? '').trim().toLowerCase();
+        if (!q) return reports;
+
+        return reports.filter((r) => {
+            const hay = `${r.type} ${r.reportedBy}`.toLowerCase();
+            return hay.includes(q);
+        });
+    }, [reports, searchQuery]);
 
     // Map creation which includes click hadnling, runs once on component mount
     useEffect(() => {
@@ -46,6 +69,16 @@ const MapView = ({ onMapClick }: MapViewProps) => {
         };
     }, [onMapClick]);
 
+    // Focus map on a selected report
+    useEffect(() => {
+        const map = mapRef.current;
+        if (!map || !selectedReport) return;
+        map.flyTo([selectedReport.lat, selectedReport.lng], 16, {
+            duration: 1.0,
+            easeLinearity: 0.25,
+        });
+    }, [selectedReport]);
+
 
     // Adding markers for reports, runs every time the reports data changes
     useEffect(() => {
@@ -55,15 +88,15 @@ const MapView = ({ onMapClick }: MapViewProps) => {
             return;
         }
 
-        console.log('[MapView] rendering markers, report count:', reports.length);
+        console.log('[MapView] rendering markers, visible count:', visibleReports.length);
 
         if (!markersRef.current) {
             markersRef.current = L.layerGroup().addTo(map); // Create a new layer group for markers if it doesn't exist
         }
         markersRef.current.clearLayers(); // Clear all old markers before adding new ones
 
-        // Loop through reports and add markers
-        reports.forEach(report => {
+        // Loop through visible reports and add markers
+        visibleReports.forEach(report => {
             const timestamp = typeof report.timestamp === 'string' ? Number(report.timestamp) : report.timestamp;
             const reportDate = new Date(timestamp);
             const ageInMinutes = (Date.now() - reportDate.getTime()) / (1000 * 60);
@@ -74,23 +107,54 @@ const MapView = ({ onMapClick }: MapViewProps) => {
             
             const marker = L.marker([report.lat, report.lng], {
                 icon: L.divIcon({
-                    className: 'custom-alert-marker',
-                    html: `<div style="opacity: ${opacity}; transform: scale(${opacity + 0.5})" >🚨</div>`, // Just gonna use an emoji for now, can replace with custom SVG or image later
-                    iconSize: [30, 30]
-                })
+                    className: '',
+                    html: `
+                      <div
+                        class="aler-marker"
+                        style="opacity: ${opacity}; transform: scale(${0.9 + opacity * 0.25})"
+                        role="button"
+                        aria-label="Report marker"
+                      >
+                        <div class="aler-marker__badge">🚨</div>
+                        <div class="aler-marker__hint">${escapeHtml(report.type)}</div>
+                      </div>
+                    `,
+                    iconSize: [34, 34],
+                    iconAnchor: [17, 17],
+                }),
             });
         
             marker.bindPopup(`
-                <div class="text-slate-900 p-2 rounded bg-amber-500">
-                    <strong> ${report.type}</strong><br/>
-                    <span class="text-xs text-slate-500">${reportDate.toLocaleString()}</span>
+                <div style="
+                  min-width: 180px;
+                  background: rgba(2, 6, 23, 0.82);
+                  border: 1px solid rgba(255,255,255,0.14);
+                  border-radius: 14px;
+                  padding: 10px 12px;
+                  color: rgba(255,255,255,0.92);
+                  backdrop-filter: blur(10px);
+                ">
+                  <div style="display:flex; align-items:flex-start; justify-content:space-between; gap: 12px;">
+                    <div style="font-weight: 800; color: hsl(37 95% 55%);">
+                      🚨 ${escapeHtml(report.type)}
                     </div>
-                    `);
+                    <div style="font-size: 11px; color: rgba(255,255,255,0.68); white-space: nowrap;">
+                      ${escapeHtml(reportDate.toLocaleString())}
+                    </div>
+                  </div>
+                  <div style="margin-top: 6px; font-size: 12px; color: rgba(255,255,255,0.78);">
+                    Reported by: <span style="color: rgba(255,255,255,0.92); font-weight: 600;">${escapeHtml(report.reportedBy)}</span>
+                  </div>
+                </div>
+              `);
 
+            marker.on('click', () => {
+                onReportClick?.(report);
+            });
             marker.addTo(markersRef.current!);
         });
 
-    }, [reports]); // Re-run this effect whenever the reports data changes
+    }, [visibleReports, onReportClick]); // Re-run this effect whenever visible reports change
 
     return <div ref={containerRef} className="w-full h-full min-h-[500px]" />;
 };

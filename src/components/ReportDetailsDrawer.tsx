@@ -1,0 +1,86 @@
+import Drawer from "./Drawer";
+import type { Report } from "../types/report";
+
+function formatAge(ts: number) {
+  const deltaMs = Date.now() - ts;
+  const mins = Math.floor(deltaMs / 60000);
+  if (mins < 60) return `${Math.max(0, mins)} min ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 48) return `${hours} hr ago`;
+  const days = Math.floor(hours / 24);
+  return `${days}d ago`;
+}
+
+interface ReportDetailsDrawerProps {
+  isOpen: boolean;
+  report: Report | null;
+  onClose: () => void;
+  onReportHere: (lat: number, lng: number) => void;
+}
+
+const ReportDetailsDrawer = ({
+  isOpen,
+  report,
+  onClose,
+  onReportHere,
+}: ReportDetailsDrawerProps) => {
+  if (!report) return null;
+
+  return (
+    <Drawer
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Report details"
+      maxWidthClassName="max-w-lg"
+    >
+      <div className="p-4 rounded-2xl bg-white/5 border border-white/10">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex w-2 h-2 rounded-full bg-[hsl(37_95%_55%)]" />
+              <p className="text-base font-extrabold text-white/95">
+                🚨 {report.type}
+              </p>
+            </div>
+            <p className="mt-2 text-sm text-white/70">
+              Reported by{" "}
+              <span className="font-semibold text-white/90">
+                {report.reportedBy}
+              </span>
+            </p>
+            <p className="mt-2 text-xs text-white/55">
+              {formatAge(report.timestamp)} • Lat {report.lat.toFixed(4)}, Lng{" "}
+              {report.lng.toFixed(4)}
+            </p>
+          </div>
+          <div className="text-right">
+            <p className="text-xs text-white/55">Status</p>
+            <p className="mt-1 text-xs font-semibold text-[hsl(37_95%_55%)]">
+              Active (last 2h)
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-5 space-y-2">
+        <button
+          type="button"
+          onClick={() => onReportHere(report.lat, report.lng)}
+          className="w-full bg-[hsl(37_95%_55%)] hover:bg-[hsl(34_94%_50%)] text-[hsl(222_47%_11%)] font-bold py-4 rounded-2xl transition-colors shadow-[0_10px_30px_rgba(245,158,11,0.15)] focus:outline-none focus:ring-2 focus:ring-[hsl(37_95%_55%)]/50"
+        >
+          Report at this location
+        </button>
+        <button
+          type="button"
+          onClick={onClose}
+          className="w-full bg-white/5 hover:bg-white/7 border border-white/10 text-white/85 font-semibold py-3 rounded-2xl transition-colors"
+        >
+          Close
+        </button>
+      </div>
+    </Drawer>
+  );
+};
+
+export default ReportDetailsDrawer;
+
