@@ -1,5 +1,7 @@
 import Drawer from "./Drawer";
 import type { Report } from "../types/report";
+import { useReports } from "../context/ReportsContext";
+import { toast } from "sonner";
 
 function formatAge(ts: number) {
   const deltaMs = Date.now() - ts;
@@ -24,6 +26,9 @@ const ReportDetailsDrawer = ({
   onClose,
   onReportHere,
 }: ReportDetailsDrawerProps) => {
+  const { deleteReport, currentUid } = useReports();
+  const canDelete = report != null && currentUid != null && report.uid === currentUid;
+
   if (!report) return null;
 
   return (
@@ -70,6 +75,26 @@ const ReportDetailsDrawer = ({
         >
           Report at this location
         </button>
+        {canDelete ? (
+          <button
+            type="button"
+            onClick={async () => {
+              const ok = window.confirm("Delete this report?");
+              if (!ok) return;
+              try {
+                await deleteReport(report.id);
+                toast("Report deleted");
+                onClose();
+              } catch (e) {
+                console.error("[ReportDetailsDrawer] delete failed", e);
+                toast("Failed to delete report");
+              }
+            }}
+            className="w-full bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-100 font-semibold py-3 rounded-2xl transition-colors"
+          >
+            Delete my report
+          </button>
+        ) : null}
         <button
           type="button"
           onClick={onClose}

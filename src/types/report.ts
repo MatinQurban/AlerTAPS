@@ -1,5 +1,6 @@
 export interface Report {
     id: string;
+    uid: string;
     lat: number;
     lng: number;
     type: string;
@@ -7,4 +8,4 @@ export interface Report {
     reportedBy: string;
 }
 
-export type NewReport = Omit<Report, 'id'>;
+export type NewReport = Omit<Report, 'id' | 'uid'>;

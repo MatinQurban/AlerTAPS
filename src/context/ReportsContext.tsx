@@ -3,13 +3,16 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
     addDoc,
     collection,
+    deleteDoc,
+    doc,
     limit,
     onSnapshot,
     orderBy,
     query,
     type QueryDocumentSnapshot,
 } from 'firebase/firestore';
-import { getFirestoreDb, isFirebaseConfigured } from '../lib/firebase';
+import { onAuthStateChanged, signInAnonymously } from 'firebase/auth';
+import { getFirebaseAuth, getFirestoreDb, isFirebaseConfigured } from '../lib/firebase';
 import type { NewReport, Report } from '../types/report';
 
 const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
@@ -19,6 +22,8 @@ const REPORTS_LIMIT = 200;
 interface ReportsContextType {
     reports: Report[];
     addReport: (report: NewReport) => Promise<void>; 
+    deleteReport: (reportId: string) => Promise<void>;
+    currentUid: string | null;
     isLoading: boolean;
     isError: boolean;
     errorMessage: string | null;
@@ -35,6 +40,7 @@ function mapDocsToReports(docs: QueryDocumentSnapshot[]): Report[] {
             const d = docSnap.data();
             return {
                 id: docSnap.id,
+                uid: d.uid,
                 lat: d.lat,
                 lng: d.lng,
                 type: d.type,
@@ -44,6 +50,7 @@ function mapDocsToReports(docs: QueryDocumentSnapshot[]): Report[] {
         })
         .filter(
             (r) =>
+                typeof r.uid === 'string' &&
                 typeof r.lat === 'number' &&
                 typeof r.lng === 'number' &&
                 typeof r.timestamp === 'number' &&
@@ -54,6 +61,7 @@ function mapDocsToReports(docs: QueryDocumentSnapshot[]): Report[] {
 export const ReportsProvider = ({ children }: { children: React.ReactNode }) => {
     const configured = isFirebaseConfigured();
     const [reports, setReports] = useState<Report[]>([]);
+    const [currentUid, setCurrentUid] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(configured);
     const [isError, setIsError] = useState(!configured);
     const [errorMessage, setErrorMessage] = useState<string | null>(
@@ -66,7 +74,19 @@ export const ReportsProvider = ({ children }: { children: React.ReactNode }) => 
         }
 
         let unsub: (() => void) | undefined;
+        let unsubAuth: (() => void) | undefined;
         try { // fetch reports from Firestore
+            const auth = getFirebaseAuth();
+            unsubAuth = onAuthStateChanged(auth, (user) => {
+                setCurrentUid(user?.uid ?? null);
+            });
+            // Ensure we have a uid even if the user never signs in manually
+            if (!auth.currentUser) {
+                void signInAnonymously(auth).catch((err) => {
+                    console.error('[Auth] anonymous sign-in failed', err);
+                });
+            }
+
             const db = getFirestoreDb();
             // create a query to get the latest reports from Firestore, equivalent to SELECT * FROM reports ORDER BY timestamp DESC LIMIT 200
             const q = query(
@@ -101,8 +121,9 @@ export const ReportsProvider = ({ children }: { children: React.ReactNode }) => 
 
         return () => {
             unsub?.(); // unsubscribe from the Firestore chungus listener when the component unmounts
+            unsubAuth?.();
         };
-    }, [configured]); // useEffect to fetch reports from Firestore, runs once on component mount aka when the configured state changes (i.e. when the Firebase configuration is done)
+    }, [configured]); // useEffect to fetch reports from Firestore, runs once on component mount aka when the configured state changes (like when the Firebase configuration is done)
 
     // remove reports older than 2 hours even when Firestore has no new writes
     useEffect(() => {
@@ -114,8 +135,17 @@ export const ReportsProvider = ({ children }: { children: React.ReactNode }) => 
     }, []); 
 
     const addReport = async (report: NewReport) => {
+        const auth = getFirebaseAuth();
+        if (!auth.currentUser) {
+            await signInAnonymously(auth);
+        }
+        const uid = auth.currentUser?.uid;
+        if (!uid) {
+            throw new Error('Not signed in');
+        }
         const db = getFirestoreDb();
         await addDoc(collection(db, 'reports'), {
+            uid,
             lat: report.lat,
             lng: report.lng,
             type: report.type,
@@ -124,9 +154,18 @@ export const ReportsProvider = ({ children }: { children: React.ReactNode }) => 
         });
     };
 
+    const deleteReport = async (reportId: string) => {
+        const auth = getFirebaseAuth();
+        if (!auth.currentUser) {
+            await signInAnonymously(auth);
+        }
+        const db = getFirestoreDb();
+        await deleteDoc(doc(db, 'reports', reportId));
+    };
+
     return (
         <ReportsContext.Provider
-            value={{ reports, addReport, isLoading, isError, errorMessage }}
+            value={{ reports, addReport, deleteReport, currentUid, isLoading, isError, errorMessage }}
         >
             {children}
         </ReportsContext.Provider>
