@@ -47,7 +47,7 @@ const Index = () => {
     const isSearchOpen = searchQuery.trim().length > 0;
 
     return (
-        <div className="relative w-screen h-screen overflow-hidden bg-[hsl(222_47%_11%)]">
+        <div className="relative w-full h-[100dvh] min-h-screen overflow-hidden bg-[hsl(222_47%_11%)]">
             <SiteHeader
                 showSearch={true}
                 searchQuery={searchQuery}
@@ -66,13 +66,13 @@ const Index = () => {
             </main>
 
             {isLoading ? (
-                <div className="absolute top-[72px] left-4 z-[850] px-3 py-2 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xl text-xs text-white/70">
+                <div className="absolute top-3 md:top-[72px] left-3 md:left-4 z-[850] px-3 py-2 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xl text-xs text-white/70">
                     Loading reports...
                 </div>
             ) : null}
 
             {isError && errorMessage ? (
-                <div className="absolute top-[72px] left-4 z-[850] px-3 py-2 rounded-2xl bg-red-500/15 border border-red-500/30 backdrop-blur-xl text-xs text-red-200">
+                <div className="absolute top-3 md:top-[72px] left-3 md:left-4 z-[850] px-3 py-2 rounded-2xl bg-red-500/15 border border-red-500/30 backdrop-blur-xl text-xs text-red-200">
                     {errorMessage}
                 </div>
             ) : null}

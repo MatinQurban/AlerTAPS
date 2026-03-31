@@ -10,8 +10,7 @@ const Feedback = () => {
         </h1>
         <div className="mt-6 p-4 rounded-2xl bg-white/5 border border-white/10">
           <p className="text-sm text-white/70 leading-relaxed">
-            This is a UI placeholder. Wire it to your preferred contact method
-            (email link, form backend, or a Discord/Google Form).
+            fill in later when less lazy.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <a
