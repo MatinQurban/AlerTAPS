@@ -15,11 +15,10 @@ const About = () => {
 
         <div className="mt-6 p-4 rounded-2xl bg-white/5 border border-white/10">
           <p className="text-sm font-semibold text-white/90">
-            Design goals
+            Bingus
           </p>
           <p className="mt-2 text-sm text-white/70 leading-relaxed">
-            High contrast for outdoor readability, quick actions via bottom-sheet
-            drawers, and lightweight reporting that works in the background.
+            Fill this bungus in, for now will copy the css from online.
           </p>
         </div>
       </main>
