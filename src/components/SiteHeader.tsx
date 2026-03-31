@@ -24,7 +24,12 @@ const SiteHeader = ({
       >
         <div className="px-4 py-3 mx-auto max-w-7xl grid grid-cols-[auto_1fr_auto] items-center gap-4">
           {/* Logo */}
-          <div className="flex items-center gap-2">
+          <Link
+            to="/"
+            className="flex items-center gap-2 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[hsl(37_95%_55%)]/40"
+            aria-label="Back to map"
+            title="Back to map"
+          >
             <div className="w-10 h-10 rounded-2xl bg-[hsl(37_95%_55%)]/15 border border-[hsl(37_95%_55%)]/25 flex items-center justify-center">
               <AlertTriangle size={18} className="text-[hsl(37_95%_55%)]" />
             </div>
@@ -36,7 +41,7 @@ const SiteHeader = ({
                 Community safety map
               </div>
             </div>
-          </div>
+          </Link>
 
           {/* Search */}
           <div className={showSearch ? "" : "hidden"}>
@@ -68,6 +73,12 @@ const SiteHeader = ({
 
           {/* Nav */}
           <nav className="flex items-center gap-2 text-sm font-medium text-white/80">
+            <Link
+              to="/"
+              className="px-3 py-2 rounded-xl hover:bg-white/5 border border-transparent transition-colors"
+            >
+              Map
+            </Link>
             <Link
               to="/devlog"
               className="px-3 py-2 rounded-xl hover:bg-white/5 border border-transparent transition-colors"
