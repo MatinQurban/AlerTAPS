@@ -5,10 +5,10 @@
  */
 export const CAMPUS_BOUNDS = {
   // Rough UCSC campus area (Santa Cruz, CA)
-  south: 37.974,
-  west: -122.110,
-  north: 38.110,
-  east: -121.040,
+  south: 36.974,
+  west: -122.080,
+  north: 37.010,
+  east: -122.040,
 } as const;
 
 export function isInCampusBounds(lat: number, lng: number): boolean {

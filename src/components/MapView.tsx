@@ -29,6 +29,13 @@ const MapView = ({
     const containerRef = useRef<HTMLDivElement>(null);
     const markersRef = useRef<L.LayerGroup | null>(null);
     const { reports } = useReports();
+    const onMapClickRef = useRef(onMapClick);
+    const onInvalidMapClickRef = useRef(onInvalidMapClick);
+
+    useEffect(() => {
+        onMapClickRef.current = onMapClick;
+        onInvalidMapClickRef.current = onInvalidMapClick;
+    }, [onMapClick, onInvalidMapClick]);
 
     const visibleReports = useMemo(() => {
         const q = (searchQuery ?? '').trim().toLowerCase();
@@ -50,7 +57,7 @@ const MapView = ({
             zoomControl: false,
             minZoom: 14,
             maxZoom: 19,
-        }).setView([36.9914, -122.0609], 15);
+        }).setView([36.9904, 122.0584], 15);
 
         const bounds = L.latLngBounds(
             L.latLng(CAMPUS_BOUNDS.south, CAMPUS_BOUNDS.west),
@@ -71,10 +78,10 @@ const MapView = ({
             const lat = e.latlng.lat;
             const lng = e.latlng.lng;
             if (!isInCampusBounds(lat, lng)) {
-                onInvalidMapClick?.(lat, lng);
+                onInvalidMapClickRef.current?.(lat, lng);
                 return;
             }
-            onMapClick(lat, lng); // Pass the clicked coordinates to the parent component
+            onMapClickRef.current(lat, lng); // Pass the clicked coordinates to the parent component
         });
 
         mapRef.current = map;
@@ -86,7 +93,7 @@ const MapView = ({
             markersRef.current = null; // Reset so remounts (e.g. React Strict Mode) attach a new layer group to the new map
             map.remove(); // Properly remove the map instance
         };
-    }, [onMapClick, onInvalidMapClick]);
+    }, []);
 
     // Focus map on a selected report
     useEffect(() => {

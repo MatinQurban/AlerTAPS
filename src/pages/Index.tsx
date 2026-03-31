@@ -24,6 +24,12 @@ const Index = () => {
         setIsFormOpen(true);
     }, []);
 
+    const handleInvalidMapClick = useCallback(() => {
+        toast("Outside campus boundary", {
+            description: "Reports can only be placed on campus.",
+        });
+    }, []);
+
     const handleReportSubmit = async (reportData: NewReport) => {
         console.log("New TAPS Report:", reportData);
         await addReport(reportData);
@@ -52,11 +58,7 @@ const Index = () => {
             <main className="absolute inset-0 z-0">
                 <MapView
                     onMapClick={handleMapClick}
-                    onInvalidMapClick={() => {
-                        toast("Outside campus boundary", {
-                            description: "Reports can only be placed on campus.",
-                        });
-                    }}
+                    onInvalidMapClick={handleInvalidMapClick}
                     searchQuery={searchQuery}
                     selectedReport={selectedReport}
                     onReportClick={(r) => setSelectedReport(r)}
