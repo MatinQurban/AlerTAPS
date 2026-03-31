@@ -3,10 +3,12 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useReports } from '../context/ReportsContext';
 import type { Report } from '../types/report';
+import { CAMPUS_BOUNDS, isInCampusBounds } from '../utils/campusBounds';
 
 interface MapViewProps {
     // For things like grabbing clicks and adding markers
     onMapClick: (lat: number, lng: number) => void;
+    onInvalidMapClick?: (lat: number, lng: number) => void;
     searchQuery?: string;
     selectedReport?: Report | null;
     onReportClick?: (report: Report) => void;
@@ -18,6 +20,7 @@ function escapeHtml(s: string) {
 
 const MapView = ({
     onMapClick,
+    onInvalidMapClick,
     searchQuery,
     selectedReport,
     onReportClick,
@@ -43,7 +46,19 @@ const MapView = ({
         if (!containerRef.current || mapRef.current) return;
 
         // Initialize the map centered on UCSC, coordinates formula: [Latitude, Longitude]
-        const map = L.map(containerRef.current).setView([36.9914, -122.0609], 15);
+        const map = L.map(containerRef.current, {
+            zoomControl: false,
+            minZoom: 14,
+            maxZoom: 19,
+        }).setView([36.9914, -122.0609], 15);
+
+        const bounds = L.latLngBounds(
+            L.latLng(CAMPUS_BOUNDS.south, CAMPUS_BOUNDS.west),
+            L.latLng(CAMPUS_BOUNDS.north, CAMPUS_BOUNDS.east),
+        );
+        map.setMaxBounds(bounds);
+        map.options.maxBoundsViscosity = 1.0; // hard lock
+        L.control.zoom({ position: 'bottomright' }).addTo(map);
 
         // The Dark (sigma) Mode skin CartoDB Dark Matter, todo play around with other options
         L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
@@ -55,6 +70,10 @@ const MapView = ({
         map.on('click', (e: L.LeafletMouseEvent) => {
             const lat = e.latlng.lat;
             const lng = e.latlng.lng;
+            if (!isInCampusBounds(lat, lng)) {
+                onInvalidMapClick?.(lat, lng);
+                return;
+            }
             onMapClick(lat, lng); // Pass the clicked coordinates to the parent component
         });
 
@@ -67,7 +86,7 @@ const MapView = ({
             markersRef.current = null; // Reset so remounts (e.g. React Strict Mode) attach a new layer group to the new map
             map.remove(); // Properly remove the map instance
         };
-    }, [onMapClick]);
+    }, [onMapClick, onInvalidMapClick]);
 
     // Focus map on a selected report
     useEffect(() => {

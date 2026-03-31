@@ -7,6 +7,7 @@ import ReportSearchDrawer from "../components/ReportSearchDrawer";
 import ReportDetailsDrawer from "../components/ReportDetailsDrawer";
 import type { NewReport } from "../types/report";
 import type { Report } from "../types/report";
+import { toast } from "sonner";
 
 const Index = () => {
     const { addReport, reports, isLoading, isError, errorMessage } = useReports();
@@ -51,6 +52,11 @@ const Index = () => {
             <main className="absolute inset-0 z-0">
                 <MapView
                     onMapClick={handleMapClick}
+                    onInvalidMapClick={() => {
+                        toast("Outside campus boundary", {
+                            description: "Reports can only be placed on campus.",
+                        });
+                    }}
                     searchQuery={searchQuery}
                     selectedReport={selectedReport}
                     onReportClick={(r) => setSelectedReport(r)}

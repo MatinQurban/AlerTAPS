@@ -3,6 +3,8 @@ import { useIdentity } from '../context/IdentityContext';
 import type { NewReport } from '../types/report';
 import Drawer from './Drawer';
 import { AlertTriangle } from 'lucide-react';
+import { isInCampusBounds } from '../utils/campusBounds';
+import { toast } from 'sonner';
 
 interface ReportFormProps {
     isOpen: boolean;
@@ -77,6 +79,12 @@ const ReportForm = ({ isOpen, onClose, lat, lng, onSubmit }: ReportFormProps) =>
           <button
             onClick={async () => {
               if (lat == null || lng == null) return;
+              if (!isInCampusBounds(lat, lng)) {
+                toast("Invalid location", {
+                  description: "Reports can only be placed within campus bounds.",
+                });
+                return;
+              }
               try {
                 await onSubmit({
                   lat,
