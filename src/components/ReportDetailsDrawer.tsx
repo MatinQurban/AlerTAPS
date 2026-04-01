@@ -38,28 +38,28 @@ const ReportDetailsDrawer = ({
       title="Report details"
       maxWidthClassName="max-w-lg"
     >
-      <div className="p-4 rounded-2xl bg-white/5 border border-white/10">
+      <div className="p-4 rounded-2xl bg-[color:var(--surface)] border border-[color:var(--surface-border)]">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <span className="inline-flex w-2 h-2 rounded-full bg-[hsl(37_95%_55%)]" />
-              <p className="text-base font-extrabold text-white/95">
+              <p className="text-base font-extrabold text-[color:var(--app-text)]">
                 🚨 {report.type}
               </p>
             </div>
-            <p className="mt-2 text-sm text-white/70">
+            <p className="mt-2 text-sm text-[color:var(--app-text-dim)]">
               Reported by{" "}
-              <span className="font-semibold text-white/90">
+              <span className="font-semibold text-[color:var(--app-text)]">
                 {report.reportedBy}
               </span>
             </p>
-            <p className="mt-2 text-xs text-white/55">
+            <p className="mt-2 text-xs text-[color:var(--app-text-dim)]">
               {formatAge(report.timestamp)} • Lat {report.lat.toFixed(4)}, Lng{" "}
               {report.lng.toFixed(4)}
             </p>
           </div>
           <div className="text-right">
-            <p className="text-xs text-white/55">Status</p>
+            <p className="text-xs text-[color:var(--app-text-dim)]">Status</p>
             <p className="mt-1 text-xs font-semibold text-[hsl(37_95%_55%)]">
               Active (last 2h)
             </p>
@@ -90,7 +90,7 @@ const ReportDetailsDrawer = ({
                 toast("Failed to delete report");
               }
             }}
-            className="w-full bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-100 font-semibold py-3 rounded-2xl transition-colors"
+            className="w-full bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-[color:var(--app-text)] font-semibold py-3 rounded-2xl transition-colors"
           >
             Delete my report
           </button>
@@ -98,7 +98,7 @@ const ReportDetailsDrawer = ({
         <button
           type="button"
           onClick={onClose}
-          className="w-full bg-white/5 hover:bg-white/7 border border-white/10 text-white/85 font-semibold py-3 rounded-2xl transition-colors"
+          className="w-full bg-[color:var(--surface)] hover:bg-[color:var(--surface-hover)] active:bg-[color:var(--surface-press)] border border-[color:var(--surface-border)] text-[color:var(--app-text)] font-semibold py-3 rounded-2xl transition-colors"
         >
           Close
         </button>

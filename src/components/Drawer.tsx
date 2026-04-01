@@ -43,8 +43,8 @@ const Drawer = ({
           className={[
             "w-full mx-auto",
             maxWidthClassName,
-            "bg-[hsl(222_47%_11%)]/55 backdrop-blur-xl",
-            "border border-white/10",
+            "bg-[color:var(--surface)] backdrop-blur-xl",
+            "border border-[color:var(--surface-border)]",
             "rounded-t-3xl shadow-2xl",
             "overflow-hidden",
           ].join(" ")}
@@ -53,13 +53,13 @@ const Drawer = ({
             <div className="w-12 h-1.5 bg-white/15 rounded-full mx-auto" />
             {title ? (
               <div className="mt-3 flex items-start justify-between gap-3">
-                <h2 className="text-base font-semibold text-white">
+                <h2 className="text-base font-semibold text-[color:var(--app-text)]">
                   {title}
                 </h2>
                 {showCloseButton && (
                   <button
                     type="button"
-                    className="p-2 rounded-xl hover:bg-white/5 transition-colors text-white/90"
+                    className="p-2 rounded-xl hover:bg-black/5 transition-colors text-[color:var(--app-text)]"
                     onClick={onClose}
                     aria-label="Close"
                   >
@@ -71,7 +71,7 @@ const Drawer = ({
               <div className="absolute right-3 top-3">
                 <button
                   type="button"
-                  className="p-2 rounded-xl hover:bg-white/5 transition-colors text-white/90"
+                  className="p-2 rounded-xl hover:bg-black/5 transition-colors text-[color:var(--app-text)]"
                   onClick={onClose}
                   aria-label="Close"
                 >

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useReports } from "../context/ReportsContext";
 import MapView from "../components/MapView";
 import ReportForm from "../components/ReportForm";
@@ -13,10 +13,15 @@ import type { CampusView } from "../utils/campusBounds";
 const Index = () => {
     const { addReport, reports, isLoading, isError, errorMessage } = useReports();
     const [campusView, setCampusView] = useState<CampusView>("main");
+    const [theme, setTheme] = useState<"dark" | "light">("light");
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [activeCoords, setActiveCoords] = useState<{ lat: number; lng: number } | null>(null);
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedReport, setSelectedReport] = useState<Report | null>(null);
+
+    useEffect(() => {
+        document.body.dataset.theme = theme;
+    }, [theme]);
 
     const handleMapClick = useCallback((lat: number, lng: number) => {
         console.log(`TAPS Sighting Reported at Latitude: ${lat}, Longitude: ${lng}`);
@@ -49,7 +54,7 @@ const Index = () => {
     const isSearchOpen = searchQuery.trim().length > 0;
 
     return (
-        <div className="relative w-full h-[100dvh] min-h-screen overflow-hidden bg-[hsl(222_47%_11%)]">
+        <div className="relative w-full h-[100dvh] min-h-screen overflow-hidden bg-[color:var(--app-bg)]">
             <SiteHeader
                 showSearch={true}
                 searchQuery={searchQuery}
@@ -62,30 +67,50 @@ const Index = () => {
                     onMapClick={handleMapClick}
                     onInvalidMapClick={handleInvalidMapClick}
                     campusView={campusView}
+                    theme={theme}
                     searchQuery={searchQuery}
                     selectedReport={selectedReport}
                     onReportClick={(r) => setSelectedReport(r)}
                 />
             </main>
 
-            <button
-                type="button"
-                onClick={() =>
-                    setCampusView((v) => (v === "main" ? "coastal" : "main"))
-                }
-                className="absolute top-28 md:top-[4.75rem] right-3 z-[850] pointer-events-auto max-w-[min(100vw-1.5rem,18rem)] px-3 py-2 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xl text-xs text-white/90 shadow-lg text-left cursor-pointer hover:bg-white/10 hover:border-white/15 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(37_95%_55%)]/50"
-                aria-live="polite"
-                aria-label={
-                    campusView === "main"
-                        ? "Campus view: Main campus. Activate to switch to Coastal campus."
-                        : "Campus view: Coastal campus. Activate to switch to Main campus."
-                }
-            >
-                <span className="text-white/55">View · </span>
-                <span className="font-semibold text-white">
-                    {campusView === "main" ? "Main campus" : "Coastal campus"}
-                </span>
-            </button>
+            <div className="absolute top-28 md:top-[4.75rem] right-3 z-[850] pointer-events-auto flex items-center gap-2">
+                <button
+                    type="button"
+                    onClick={() =>
+                        setCampusView((v) => (v === "main" ? "coastal" : "main"))
+                    }
+                    className="px-3 py-2 rounded-2xl bg-[color:var(--surface)] border border-[color:var(--surface-border)] backdrop-blur-xl text-xs text-[color:var(--app-text)] shadow-lg text-left cursor-pointer hover:bg-[color:var(--surface-hover)] active:bg-[color:var(--surface-press)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(37_95%_55%)]/50"
+                    aria-live="polite"
+                    aria-label={
+                        campusView === "main"
+                            ? "Campus view: Main campus. Activate to switch to Coastal campus."
+                            : "Campus view: Coastal campus. Activate to switch to Main campus."
+                    }
+                >
+                    <span className="text-[color:var(--app-text-dim)]">View · </span>
+                    <span className="font-semibold">
+                        {campusView === "main"
+                            ? "Main campus"
+                            : "Coastal campus"}
+                    </span>
+                </button>
+
+                <button
+                    type="button"
+                    onClick={() =>
+                        setTheme((t) => (t === "dark" ? "light" : "dark"))
+                    }
+                    className="px-3 py-2 rounded-2xl bg-[color:var(--surface)] border border-[color:var(--surface-border)] backdrop-blur-xl text-xs font-semibold text-[color:var(--app-text)] shadow-lg hover:bg-[color:var(--surface-hover)] active:bg-[color:var(--surface-press)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(37_95%_55%)]/50"
+                    aria-label={
+                        theme === "dark"
+                            ? "Theme: Dark. Activate to switch to Light mode."
+                            : "Theme: Light. Activate to switch to Dark mode."
+                    }
+                >
+                    {theme === "dark" ? "Light" : "Dark"}
+                </button>
+            </div>
 
             {isLoading ? (
                 <div className="absolute top-3 md:top-[72px] left-3 md:left-4 z-[850] px-3 py-2 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xl text-xs text-white/70">

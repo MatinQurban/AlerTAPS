@@ -35,22 +35,22 @@ const ReportSearchDrawer = ({
     >
       <div className="flex items-start justify-between gap-3 mb-4">
         <div>
-          <p className="text-sm text-white/80">
+          <p className="text-sm text-[color:var(--app-text)]/90">
             Query:{" "}
-            <span className="font-semibold text-white">
+            <span className="font-semibold text-[color:var(--app-text)]">
               {query.trim() ? `"${query.trim()}"` : "—"}
             </span>
           </p>
-          <p className="mt-1 text-xs text-white/55">
+          <p className="mt-1 text-xs text-[color:var(--app-text-dim)]">
             Showing {reports.length} match{reports.length === 1 ? "" : "es"}.
           </p>
         </div>
       </div>
 
       {reports.length === 0 ? (
-        <div className="p-4 rounded-2xl bg-white/5 border border-white/10">
-          <p className="text-sm text-white/80">No matching reports.</p>
-          <p className="mt-1 text-xs text-white/55">
+        <div className="p-4 rounded-2xl bg-[color:var(--surface)] border border-[color:var(--surface-border)]">
+          <p className="text-sm text-[color:var(--app-text)]/90">No matching reports.</p>
+          <p className="mt-1 text-xs text-[color:var(--app-text-dim)]">
             Try searching by vehicle type or reporter nickname.
           </p>
         </div>
@@ -61,21 +61,21 @@ const ReportSearchDrawer = ({
               key={r.id}
               type="button"
               onClick={() => onSelectReport(r)}
-              className="w-full text-left p-4 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/7 transition-colors"
+              className="w-full text-left p-4 rounded-2xl bg-[color:var(--surface)] border border-[color:var(--surface-border)] hover:bg-[color:var(--surface-hover)] active:bg-[color:var(--surface-press)] transition-colors"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="inline-flex w-2 h-2 rounded-full bg-[hsl(37_95%_55%)]" />
-                    <span className="text-sm font-semibold text-white/90">
+                    <span className="text-sm font-semibold text-[color:var(--app-text)]">
                       🚨 {r.type}
                     </span>
                   </div>
-                  <div className="mt-1 text-xs text-white/60 truncate">
+                  <div className="mt-1 text-xs text-[color:var(--app-text-dim)] truncate">
                     Reported by: {r.reportedBy}
                   </div>
                 </div>
-                <div className="text-xs text-white/55 whitespace-nowrap">
+                <div className="text-xs text-[color:var(--app-text-dim)] whitespace-nowrap">
                   {formatAge(r.timestamp)}
                 </div>
               </div>

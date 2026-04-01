@@ -26,15 +26,15 @@ const SideMenu = ({ isOpen, onClose }: SideMenuProps) => {
 
       {/* Panel */}
       <div
-        className="absolute right-0 top-0 h-full w-[85vw] max-w-[320px] bg-[hsl(222_47%_11%)]/60 backdrop-blur-xl border-l border-white/10 shadow-2xl p-4"
+        className="absolute right-0 top-0 h-full w-[85vw] max-w-[320px] bg-[color:var(--surface-strong)] backdrop-blur-xl border-l border-[color:var(--surface-border)] shadow-2xl p-4"
       >
         <div className="flex items-center justify-between">
-          <div className="text-sm font-extrabold tracking-tight text-white">
+          <div className="text-sm font-extrabold tracking-tight text-[color:var(--app-text)]">
             Menu
           </div>
           <button
             type="button"
-            className="p-2 rounded-xl hover:bg-white/5 transition-colors text-white/90"
+            className="p-2 rounded-xl hover:bg-black/5 transition-colors text-[color:var(--app-text)]"
             onClick={onClose}
             aria-label="Close"
           >
@@ -46,28 +46,28 @@ const SideMenu = ({ isOpen, onClose }: SideMenuProps) => {
           <Link
             to="/"
             onClick={onClose}
-            className="px-4 py-3 rounded-2xl hover:bg-white/5 border border-white/10 text-white/85 font-semibold"
+            className="px-4 py-3 rounded-2xl hover:bg-black/5 border border-[color:var(--surface-border)] text-[color:var(--app-text)]/85 font-semibold"
           >
             Map
           </Link>
           <Link
             to="/devlog"
             onClick={onClose}
-            className="px-4 py-3 rounded-2xl hover:bg-white/5 border border-white/10 text-white/85 font-semibold"
+            className="px-4 py-3 rounded-2xl hover:bg-black/5 border border-[color:var(--surface-border)] text-[color:var(--app-text)]/85 font-semibold"
           >
             DevNotes
           </Link>
           <Link
             to="/about"
             onClick={onClose}
-            className="px-4 py-3 rounded-2xl hover:bg-white/5 border border-white/10 text-white/85 font-semibold"
+            className="px-4 py-3 rounded-2xl hover:bg-black/5 border border-[color:var(--surface-border)] text-[color:var(--app-text)]/85 font-semibold"
           >
             About
           </Link>
           <Link
             to="/feedback"
             onClick={onClose}
-            className="px-4 py-3 rounded-2xl hover:bg-white/5 border border-white/10 text-white/85 font-semibold"
+            className="px-4 py-3 rounded-2xl hover:bg-black/5 border border-[color:var(--surface-border)] text-[color:var(--app-text)]/85 font-semibold"
           >
             Feedback / Contact
           </Link>

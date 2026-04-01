@@ -16,6 +16,7 @@ interface MapViewProps {
     onMapClick: (lat: number, lng: number) => void;
     onInvalidMapClick?: (lat: number, lng: number) => void;
     campusView: CampusView;
+    theme: 'dark' | 'light';
     searchQuery?: string;
     selectedReport?: Report | null;
     onReportClick?: (report: Report) => void;
@@ -29,6 +30,7 @@ const MapView = ({
     onMapClick,
     onInvalidMapClick,
     campusView,
+    theme,
     searchQuery,
     selectedReport,
     onReportClick,
@@ -41,12 +43,15 @@ const MapView = ({
     const onMapClickRef = useRef(onMapClick);
     const onInvalidMapClickRef = useRef(onInvalidMapClick);
     const campusViewRef = useRef(campusView);
+    const themeRef = useRef(theme);
+    const tileLayerRef = useRef<L.TileLayer | null>(null);
 
     useEffect(() => {
         onMapClickRef.current = onMapClick;
         onInvalidMapClickRef.current = onInvalidMapClick;
         campusViewRef.current = campusView;
-    }, [onMapClick, onInvalidMapClick, campusView]);
+        themeRef.current = theme;
+    }, [onMapClick, onInvalidMapClick, campusView, theme]);
 
     const visibleReports = useMemo(() => {
         const q = (searchQuery ?? '').trim().toLowerCase();
@@ -81,9 +86,13 @@ const MapView = ({
         map.options.maxBoundsViscosity = 1.0; // hard lock
         L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-        // The Dark (sigma) Mode skin CartoDB Dark Matter, todo play around with other options
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; OpenStreetMap &copy; CARTO', // citatoins are neccesary for academic integriddy 🤓☝️
+        // Basemap tiles (swappable for light/dark mode)
+        const tiles = themeRef.current === 'light'
+            ? 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
+            : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+
+        tileLayerRef.current = L.tileLayer(tiles, {
+            attribution: '&copy; OpenStreetMap &copy; CARTO',
             maxNativeZoom: 19,
             maxZoom: 19,
         }).addTo(map);
@@ -110,6 +119,23 @@ const MapView = ({
             map.remove(); // Properly remove the map instance
         };
     }, []);
+
+    // Swap basemap when theme changes
+    useEffect(() => {
+        const map = mapRef.current;
+        if (!map) return;
+
+        const nextTiles = theme === 'light'
+            ? 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
+            : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+
+        tileLayerRef.current?.removeFrom(map);
+        tileLayerRef.current = L.tileLayer(nextTiles, {
+            attribution: '&copy; OpenStreetMap &copy; CARTO',
+            maxNativeZoom: 19,
+            maxZoom: 19,
+        }).addTo(map);
+    }, [theme]);
 
     // Recenter and lock bounds when switching main ↔ coastal campus (not on first mount)
     useEffect(() => {
@@ -197,23 +223,23 @@ const MapView = ({
             marker.bindPopup(`
                 <div style="
                   min-width: 180px;
-                  background: rgba(2, 6, 23, 0.82);
-                  border: 1px solid rgba(255,255,255,0.14);
+                  background: ${themeRef.current === 'light' ? 'rgba(255,255,255,0.88)' : 'rgba(2, 6, 23, 0.82)'};
+                  border: 1px solid ${themeRef.current === 'light' ? 'rgba(15,23,42,0.18)' : 'rgba(255,255,255,0.14)'};
                   border-radius: 14px;
                   padding: 10px 12px;
-                  color: rgba(255,255,255,0.92);
+                  color: ${themeRef.current === 'light' ? 'rgba(15,23,42,0.92)' : 'rgba(255,255,255,0.92)'};
                   backdrop-filter: blur(10px);
                 ">
                   <div style="display:flex; align-items:flex-start; justify-content:space-between; gap: 12px;">
                     <div style="font-weight: 800; color: hsl(37 95% 55%);">
                       🚨 ${escapeHtml(report.type)}
                     </div>
-                    <div style="font-size: 11px; color: rgba(255,255,255,0.68); white-space: nowrap;">
+                    <div style="font-size: 11px; color: ${themeRef.current === 'light' ? 'rgba(15,23,42,0.62)' : 'rgba(255,255,255,0.68)'}; white-space: nowrap;">
                       ${escapeHtml(reportDate.toLocaleString())}
                     </div>
                   </div>
-                  <div style="margin-top: 6px; font-size: 12px; color: rgba(255,255,255,0.78);">
-                    Reported by: <span style="color: rgba(255,255,255,0.92); font-weight: 600;">${escapeHtml(report.reportedBy)}</span>
+                  <div style="margin-top: 6px; font-size: 12px; color: ${themeRef.current === 'light' ? 'rgba(15,23,42,0.70)' : 'rgba(255,255,255,0.78)'};">
+                    Reported by: <span style="color: ${themeRef.current === 'light' ? 'rgba(15,23,42,0.92)' : 'rgba(255,255,255,0.92)'}; font-weight: 600;">${escapeHtml(report.reportedBy)}</span>
                   </div>
                 </div>
               `);

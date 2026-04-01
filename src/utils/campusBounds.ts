@@ -26,7 +26,7 @@ export const MAIN_CAMPUS_CENTER = [36.9955, -122.0588] as const;
 export const COASTAL_CAMPUS_CENTER = [36.95149, -122.06545] as const;
 
 const DEFAULT_ZOOM_MAIN = 15;
-const DEFAULT_ZOOM_COASTAL = 17;
+const DEFAULT_ZOOM_COASTAL = 16;
 
 export function getBoundsForView(view: CampusView) {
   return view === "main" ? MAIN_CAMPUS_BOUNDS : COASTAL_CAMPUS_BOUNDS;

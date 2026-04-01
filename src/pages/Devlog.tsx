@@ -6,6 +6,8 @@ const Devlog = () => {
 ----- From the test group: -----
 - [x] "Zooming in past 20 is buggy, map stops working; entire screen turns white" (to fix adjust maxZoom to 19 and give native max property).
 - [x] "No option for the regular white TAPs SUV" Added.
+- [x] "Not able to report from the coastal campus" Added coastal campus view and bounds.
+- [x] Light mode option
 --------------------------------
 
 - [x] Campus-locked map + bounds validation (initial)
@@ -50,7 +52,7 @@ const Devlog = () => {
 
 - Figure out a better identity/user system. I don't want to make people login, but I also don't want 100% anonymous posts. Pseudo name for each person? Auto-generate? How would I keep track of people if they don't tie themselves to an account? Is this how cookies work? More research required.
 
-- Far Future: PREDICTION!!! ML implementation? predict next location of TAPS officers based on previous paths (thought process being when they are at your lot it's already too late).. how df would I even start on this. Need lots of data.
+- Far Future: PREDICTION!!! ML implementation? predict next location of TAPS officers based on previous paths (thought process being when they are at your lot it's already too late).. how tf would I even start on this. Need lots of data.
 `;
 
   return (

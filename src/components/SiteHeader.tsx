@@ -22,7 +22,7 @@ const SiteHeader = ({
     <header className="fixed top-0 left-0 right-0 z-[900]">
       <div
         className={[
-          "bg-[hsl(222_47%_11%)]/55 backdrop-blur-xl border-b border-white/10",
+          "bg-[color:var(--surface)] backdrop-blur-xl border-b border-[color:var(--surface-border)]",
           "transition-colors",
         ].join(" ")}
       >
@@ -40,10 +40,10 @@ const SiteHeader = ({
                   <AlertTriangle size={18} className="text-[hsl(37_95%_55%)]" />
                 </div>
                 <div className="leading-tight">
-                  <div className="text-base font-extrabold tracking-tight text-white">
+                  <div className="text-base font-extrabold tracking-tight text-[color:var(--app-text)]">
                     AlerTAPS
                   </div>
-                  <div className="text-[12px] text-white/60">
+                  <div className="text-[12px] text-[color:var(--app-text-dim)]">
                     Community TAPS tracker
                   </div>
                 </div>
@@ -52,7 +52,7 @@ const SiteHeader = ({
               <button
                 type="button"
                 onClick={() => setIsMenuOpen(true)}
-                className="p-2.5 rounded-2xl hover:bg-white/5 transition-colors text-white/90 border border-white/10"
+                className="p-2.5 rounded-2xl hover:bg-black/5 transition-colors text-[color:var(--app-text)] border border-[color:var(--surface-border)]"
                 aria-label="Open menu"
               >
                 <Menu size={18} />
@@ -60,13 +60,13 @@ const SiteHeader = ({
             </div>
 
             <div className={showSearch ? "mt-3" : "hidden"}>
-              <div className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-white/5 border border-white/10">
-                <Search size={18} className="text-white/60" />
+              <div className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-black/5 border border-[color:var(--surface-border)]">
+                <Search size={18} className="text-[color:var(--app-text-dim)]" />
                 <input
                   value={searchQuery}
                   onChange={(e) => onSearchQueryChange?.(e.target.value)}
                   placeholder="Search reports (type, reporter)..."
-                  className="w-full bg-transparent text-white placeholder:text-white/40 outline-none text-[15px]"
+                  className="w-full bg-transparent text-[color:var(--app-text)] placeholder:text-[color:var(--app-text-dim)] outline-none text-[15px]"
                 />
                 {searchQuery ? (
                   <button
@@ -75,7 +75,7 @@ const SiteHeader = ({
                       onSearchClear?.();
                       onSearchQueryChange?.("");
                     }}
-                    className="p-1.5 rounded-lg hover:bg-white/5 transition-colors text-white/70"
+                    className="p-1.5 rounded-lg hover:bg-black/5 transition-colors text-[color:var(--app-text-dim)]"
                     aria-label="Clear search"
                   >
                     <X size={18} />
@@ -98,10 +98,10 @@ const SiteHeader = ({
                 <AlertTriangle size={18} className="text-[hsl(37_95%_55%)]" />
               </div>
               <div className="leading-tight">
-                <div className="text-sm font-extrabold tracking-tight text-white">
+                <div className="text-sm font-extrabold tracking-tight text-[color:var(--app-text)]">
                   AlerTAPS
                 </div>
-                <div className="text-[11px] text-white/60">
+                <div className="text-[11px] text-[color:var(--app-text-dim)]">
                   Community TAPS tracker
                 </div>
               </div>
@@ -110,13 +110,13 @@ const SiteHeader = ({
             {/* Search */}
             <div className={showSearch ? "" : "hidden"}>
               <div className="mx-auto w-full max-w-xl">
-                <div className="flex items-center gap-2 px-3 py-2 rounded-2xl bg-white/5 border border-white/10">
-                  <Search size={16} className="text-white/60" />
+                <div className="flex items-center gap-2 px-3 py-2 rounded-2xl bg-black/5 border border-[color:var(--surface-border)]">
+                  <Search size={16} className="text-[color:var(--app-text-dim)]" />
                   <input
                     value={searchQuery}
                     onChange={(e) => onSearchQueryChange?.(e.target.value)}
                     placeholder="Search reports (type, reporter)..."
-                    className="w-full bg-transparent text-white placeholder:text-white/40 outline-none"
+                    className="w-full bg-transparent text-[color:var(--app-text)] placeholder:text-[color:var(--app-text-dim)] outline-none"
                   />
                   {searchQuery ? (
                     <button
@@ -125,7 +125,7 @@ const SiteHeader = ({
                         onSearchClear?.();
                         onSearchQueryChange?.("");
                       }}
-                      className="p-1 rounded-lg hover:bg-white/5 transition-colors text-white/70"
+                      className="p-1 rounded-lg hover:bg-black/5 transition-colors text-[color:var(--app-text-dim)]"
                       aria-label="Clear search"
                     >
                       <X size={16} />
@@ -136,28 +136,28 @@ const SiteHeader = ({
             </div>
 
             {/* Desktop Nav */}
-            <nav className="flex flex-wrap items-center gap-2 text-sm font-medium text-white/80">
+            <nav className="flex flex-wrap items-center gap-2 text-sm font-medium text-[color:var(--app-text-dim)]">
             <Link
               to="/"
-              className="px-3 py-2 rounded-xl hover:bg-white/5 border border-transparent transition-colors"
+              className="px-3 py-2 rounded-xl hover:bg-black/5 border border-transparent transition-colors"
             >
               Map
             </Link>
             <Link
               to="/devlog"
-              className="px-3 py-2 rounded-xl hover:bg-white/5 border border-transparent transition-colors"
+              className="px-3 py-2 rounded-xl hover:bg-black/5 border border-transparent transition-colors"
             >
               DevNotes
             </Link>
             <Link
               to="/about"
-              className="px-3 py-2 rounded-xl hover:bg-white/5 border border-transparent transition-colors"
+              className="px-3 py-2 rounded-xl hover:bg-black/5 border border-transparent transition-colors"
             >
               About
             </Link>
             <Link
               to="/feedback"
-              className="px-3 py-2 rounded-xl hover:bg-white/5 border border-transparent transition-colors"
+              className="px-3 py-2 rounded-xl hover:bg-black/5 border border-transparent transition-colors"
             >
               Feedback / Contact
             </Link>
