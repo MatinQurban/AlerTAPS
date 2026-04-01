@@ -1,22 +1,60 @@
 /**
- * Campus bounding box used to "lock" the map and validate report placement.
- *
- * This is like horrible rn but it's a start and we can improve it later. (how do coordinate bounds workkkkk)
+ * Campus bounding boxes and map centers for UCSC main vs coastal campus views.
+ * Bounds are used to lock the map and validate report placement per active view.
  */
-export const CAMPUS_BOUNDS = {
-  // Rough UCSC campus area (Santa Cruz, CA)
-  south: 36.974,
-  west: -122.080,
-  north: 37.010,
-  east: -122.040,
+
+export type CampusView = "main" | "coastal";
+
+/** UCSC main (hill) campus — rough bounding box */
+export const MAIN_CAMPUS_BOUNDS = {
+  south: 36.980,
+  west: -122.08,
+  north: 37.01,
+  east: -122.04,
 } as const;
 
-export function isInCampusBounds(lat: number, lng: number): boolean {
+/** UCSC Coastal Campus — around 36.95149° N, 122.06545° W */
+export const COASTAL_CAMPUS_BOUNDS = {
+  south: 36.942,
+  west: -122.078,
+  north: 36.962,
+  east: -122.052,
+} as const;
+
+/** Default map centers (lat, lng) */
+export const MAIN_CAMPUS_CENTER = [36.9955, -122.0588] as const;
+export const COASTAL_CAMPUS_CENTER = [36.95149, -122.06545] as const;
+
+const DEFAULT_ZOOM_MAIN = 15;
+const DEFAULT_ZOOM_COASTAL = 17;
+
+export function getBoundsForView(view: CampusView) {
+  return view === "main" ? MAIN_CAMPUS_BOUNDS : COASTAL_CAMPUS_BOUNDS;
+}
+
+export function getCenterForView(view: CampusView): [number, number] {
+  return view === "main"
+    ? [...MAIN_CAMPUS_CENTER]
+    : [...COASTAL_CAMPUS_CENTER];
+}
+
+export function getDefaultZoomForView(view: CampusView): number {
+  return view === "main" ? DEFAULT_ZOOM_MAIN : DEFAULT_ZOOM_COASTAL;
+}
+
+export function isInCampusBounds(
+  lat: number,
+  lng: number,
+  view: CampusView,
+): boolean {
+  const b = getBoundsForView(view);
   return (
-    lat >= CAMPUS_BOUNDS.south &&
-    lat <= CAMPUS_BOUNDS.north &&
-    lng >= CAMPUS_BOUNDS.west &&
-    lng <= CAMPUS_BOUNDS.east
+    lat >= b.south &&
+    lat <= b.north &&
+    lng >= b.west &&
+    lng <= b.east
   );
 }
 
+/** @deprecated Use MAIN_CAMPUS_BOUNDS */
+export const CAMPUS_BOUNDS = MAIN_CAMPUS_BOUNDS;

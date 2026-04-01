@@ -10,11 +10,12 @@ const Feedback = () => {
         </h1>
         <div className="mt-6 p-4 rounded-2xl bg-white/5 border border-white/10">
           <p className="text-sm text-white/70 leading-relaxed">
-            fill in later when less lazy.
+            Email me below or reach out on instagram @ma.tinqur......
+            Your feedback is super valuable, so please share any thoughts, suggestions, or issues you have! 🙏
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <a
-              href="mailto:example@example.com"
+              href="mailto:mqbanz@gmail.com"
               className="inline-flex items-center px-4 py-2 rounded-2xl bg-[hsl(37_95%_55%)] text-[hsl(222_47%_11%)] font-bold hover:bg-[hsl(34_94%_50%)]"
             >
               Email

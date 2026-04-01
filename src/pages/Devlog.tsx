@@ -2,6 +2,12 @@ import SiteHeader from "../components/SiteHeader";
 
 const Devlog = () => {
   const completed = `
+
+----- From the test group: -----
+- [x] "Zooming in past 20 is buggy, map stops working; entire screen turns white" (to fix adjust maxZoom to 19 and give native max property).
+- [x] "No option for the regular white TAPs SUV" Added.
+--------------------------------
+
 - [x] Campus-locked map + bounds validation (initial)
 - [x] UI is poopyfart, do it better. (AI helped me here a ton icl, design is hard. solicit feedback)
 - [x] Menu for forms/search/details
@@ -15,11 +21,15 @@ const Devlog = () => {
   const todo = `
 - Better marker UI, rn its just the alarm emoji lmfao (make custom SVG, category colors)
 
+- Instructions on how to use the site durr of course
+
 - Marker clustering at lower zoom levels.. either consolidate or don't allow clicks of others' markers
 
 - Report details menu on the side: show recent activity / history
 
 - Improve search
+
+- Figure out why the logo is broken
 
 - Add user inputted pictures? On top of type/location/timestamp, might help with trustworthiness if ppl see the TAPS car on the report.
 

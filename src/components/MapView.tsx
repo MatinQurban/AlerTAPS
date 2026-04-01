@@ -3,12 +3,19 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useReports } from '../context/ReportsContext';
 import type { Report } from '../types/report';
-import { CAMPUS_BOUNDS, isInCampusBounds } from '../utils/campusBounds';
+import {
+    getBoundsForView,
+    getCenterForView,
+    getDefaultZoomForView,
+    isInCampusBounds,
+    type CampusView,
+} from '../utils/campusBounds';
 
 interface MapViewProps {
     // For things like grabbing clicks and adding markers
     onMapClick: (lat: number, lng: number) => void;
     onInvalidMapClick?: (lat: number, lng: number) => void;
+    campusView: CampusView;
     searchQuery?: string;
     selectedReport?: Report | null;
     onReportClick?: (report: Report) => void;
@@ -21,6 +28,7 @@ function escapeHtml(s: string) {
 const MapView = ({
     onMapClick,
     onInvalidMapClick,
+    campusView,
     searchQuery,
     selectedReport,
     onReportClick,
@@ -28,14 +36,17 @@ const MapView = ({
     const mapRef = useRef<L.Map | null>(null);
     const containerRef = useRef<HTMLDivElement>(null);
     const markersRef = useRef<L.LayerGroup | null>(null);
+    const lastAppliedCampusViewRef = useRef<CampusView | null>(null);
     const { reports } = useReports();
     const onMapClickRef = useRef(onMapClick);
     const onInvalidMapClickRef = useRef(onInvalidMapClick);
+    const campusViewRef = useRef(campusView);
 
     useEffect(() => {
         onMapClickRef.current = onMapClick;
         onInvalidMapClickRef.current = onInvalidMapClick;
-    }, [onMapClick, onInvalidMapClick]);
+        campusViewRef.current = campusView;
+    }, [onMapClick, onInvalidMapClick, campusView]);
 
     const visibleReports = useMemo(() => {
         const q = (searchQuery ?? '').trim().toLowerCase();
@@ -52,16 +63,19 @@ const MapView = ({
         // If map already exists or the div isn't ready, stop.
         if (!containerRef.current || mapRef.current) return;
 
-        // Initialize the map centered on UCSC, coordinates formula: [Latitude, Longitude]
+        // Initialize centered on UCSC main campus [lat, lng]
+        const [initLat, initLng] = getCenterForView('main');
         const map = L.map(containerRef.current, {
             zoomControl: false,
             minZoom: 14,
             maxZoom: 19,
-        }).setView([36.9904, 122.0584], 15);
+            preferCanvas: true,
+        }).setView([initLat, initLng], getDefaultZoomForView('main'));
 
+        const mainB = getBoundsForView('main');
         const bounds = L.latLngBounds(
-            L.latLng(CAMPUS_BOUNDS.south, CAMPUS_BOUNDS.west),
-            L.latLng(CAMPUS_BOUNDS.north, CAMPUS_BOUNDS.east),
+            L.latLng(mainB.south, mainB.west),
+            L.latLng(mainB.north, mainB.east),
         );
         map.setMaxBounds(bounds);
         map.options.maxBoundsViscosity = 1.0; // hard lock
@@ -69,7 +83,9 @@ const MapView = ({
 
         // The Dark (sigma) Mode skin CartoDB Dark Matter, todo play around with other options
         L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; OpenStreetMap &copy; CARTO' // citatoins are neccesary for academic integriddy 🤓☝️
+            attribution: '&copy; OpenStreetMap &copy; CARTO', // citatoins are neccesary for academic integriddy 🤓☝️
+            maxNativeZoom: 19,
+            maxZoom: 19,
         }).addTo(map);
 
 
@@ -77,7 +93,7 @@ const MapView = ({
         map.on('click', (e: L.LeafletMouseEvent) => {
             const lat = e.latlng.lat;
             const lng = e.latlng.lng;
-            if (!isInCampusBounds(lat, lng)) {
+            if (!isInCampusBounds(lat, lng, campusViewRef.current)) {
                 onInvalidMapClickRef.current?.(lat, lng);
                 return;
             }
@@ -94,6 +110,34 @@ const MapView = ({
             map.remove(); // Properly remove the map instance
         };
     }, []);
+
+    // Recenter and lock bounds when switching main ↔ coastal campus (not on first mount)
+    useEffect(() => {
+        const map = mapRef.current;
+        if (!map) return;
+
+        if (lastAppliedCampusViewRef.current === null) {
+            lastAppliedCampusViewRef.current = campusView;
+            return;
+        }
+        if (lastAppliedCampusViewRef.current === campusView) return;
+        lastAppliedCampusViewRef.current = campusView;
+
+        const b = getBoundsForView(campusView);
+        const bounds = L.latLngBounds(
+            L.latLng(b.south, b.west),
+            L.latLng(b.north, b.east),
+        );
+        map.setMaxBounds(bounds);
+        map.options.maxBoundsViscosity = 1.0;
+
+        const [lat, lng] = getCenterForView(campusView);
+        const z = getDefaultZoomForView(campusView);
+        map.flyTo([lat, lng], z, {
+            duration: 0.85,
+            easeLinearity: 0.25,
+        });
+    }, [campusView]);
 
     // Focus map on a selected report
     useEffect(() => {

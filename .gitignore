@@ -124,6 +124,7 @@ dist
 
 # Stores VSCode versions used for testing VSCode extensions
 .vscode-test
+skills-lock.json
 
 # yarn v3
 .pnp.*
@@ -161,3 +162,4 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+.agents

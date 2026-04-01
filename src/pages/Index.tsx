@@ -8,9 +8,11 @@ import ReportDetailsDrawer from "../components/ReportDetailsDrawer";
 import type { NewReport } from "../types/report";
 import type { Report } from "../types/report";
 import { toast } from "sonner";
+import type { CampusView } from "../utils/campusBounds";
 
 const Index = () => {
     const { addReport, reports, isLoading, isError, errorMessage } = useReports();
+    const [campusView, setCampusView] = useState<CampusView>("main");
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [activeCoords, setActiveCoords] = useState<{ lat: number; lng: number } | null>(null);
     const [searchQuery, setSearchQuery] = useState("");
@@ -59,11 +61,31 @@ const Index = () => {
                 <MapView
                     onMapClick={handleMapClick}
                     onInvalidMapClick={handleInvalidMapClick}
+                    campusView={campusView}
                     searchQuery={searchQuery}
                     selectedReport={selectedReport}
                     onReportClick={(r) => setSelectedReport(r)}
                 />
             </main>
+
+            <button
+                type="button"
+                onClick={() =>
+                    setCampusView((v) => (v === "main" ? "coastal" : "main"))
+                }
+                className="absolute top-28 md:top-[4.75rem] right-3 z-[850] pointer-events-auto max-w-[min(100vw-1.5rem,18rem)] px-3 py-2 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xl text-xs text-white/90 shadow-lg text-left cursor-pointer hover:bg-white/10 hover:border-white/15 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(37_95%_55%)]/50"
+                aria-live="polite"
+                aria-label={
+                    campusView === "main"
+                        ? "Campus view: Main campus. Activate to switch to Coastal campus."
+                        : "Campus view: Coastal campus. Activate to switch to Main campus."
+                }
+            >
+                <span className="text-white/55">View · </span>
+                <span className="font-semibold text-white">
+                    {campusView === "main" ? "Main campus" : "Coastal campus"}
+                </span>
+            </button>
 
             {isLoading ? (
                 <div className="absolute top-3 md:top-[72px] left-3 md:left-4 z-[850] px-3 py-2 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xl text-xs text-white/70">
@@ -107,6 +129,7 @@ const Index = () => {
                 onClose={() => setIsFormOpen(false)}
                 lat={activeCoords?.lat || null}
                 lng={activeCoords?.lng || null}
+                campusView={campusView}
                 onSubmit={handleReportSubmit}
             />
         </div>

@@ -3,7 +3,7 @@ import { useIdentity } from '../context/IdentityContext';
 import type { NewReport } from '../types/report';
 import Drawer from './Drawer';
 import { AlertTriangle } from 'lucide-react';
-import { isInCampusBounds } from '../utils/campusBounds';
+import { isInCampusBounds, type CampusView } from '../utils/campusBounds';
 import { toast } from 'sonner';
 
 interface ReportFormProps {
@@ -11,11 +11,12 @@ interface ReportFormProps {
     onClose: () => void;
     lat: number | null;
     lng: number | null;
+    campusView: CampusView;
     onSubmit: (data: NewReport) => void | Promise<void>;
 }
 
-const ReportForm = ({ isOpen, onClose, lat, lng, onSubmit }: ReportFormProps) => {
-    const [type, setType] = useState('White Truck');
+const ReportForm = ({ isOpen, onClose, lat, lng, campusView, onSubmit }: ReportFormProps) => {
+    const [type, setType] = useState('TAPS SUV');
     const { identity, incrementReportCount } = useIdentity();
 
     return (
@@ -69,6 +70,7 @@ const ReportForm = ({ isOpen, onClose, lat, lng, onSubmit }: ReportFormProps) =>
               onChange={(e) => setType(e.target.value)}
               className="w-full bg-white/5 border border-white/10 text-white rounded-2xl p-3 outline-none focus:border-[hsl(37_95%_55%)]/60 focus:ring-2 focus:ring-[hsl(37_95%_55%)]/30"
             >
+              <option className="text-white">TAPS SUV</option>
               <option className="text-white">White Truck</option>
               <option className="text-white">Motorcycle</option>
               <option className="text-white">Officer on Foot</option>
@@ -79,7 +81,7 @@ const ReportForm = ({ isOpen, onClose, lat, lng, onSubmit }: ReportFormProps) =>
           <button
             onClick={async () => {
               if (lat == null || lng == null) return;
-              if (!isInCampusBounds(lat, lng)) {
+              if (!isInCampusBounds(lat, lng, campusView)) {
                 toast("Invalid location", {
                   description: "Reports can only be placed within campus bounds.",
                 });
