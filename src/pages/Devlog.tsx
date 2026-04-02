@@ -8,6 +8,7 @@ const Devlog = () => {
 - [x] "No option for the regular white TAPs SUV" Added.
 - [x] "Not able to report from the coastal campus" Added coastal campus view and bounds.
 - [x] Light mode option
+- [x] "Buttons hard to reach on mobile" Updated positioning of buttons to be more accessible on mobile.
 --------------------------------
 
 - [x] Campus-locked map + bounds validation (initial)
