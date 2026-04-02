@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useReports } from "../context/ReportsContext";
 import MapView from "../components/MapView";
 import ReportForm from "../components/ReportForm";
@@ -18,10 +18,6 @@ const Index = () => {
     const [activeCoords, setActiveCoords] = useState<{ lat: number; lng: number } | null>(null);
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedReport, setSelectedReport] = useState<Report | null>(null);
-
-    useEffect(() => {
-        document.body.dataset.theme = theme;
-    }, [theme]);
 
     const handleMapClick = useCallback((lat: number, lng: number) => {
         console.log(`TAPS Sighting Reported at Latitude: ${lat}, Longitude: ${lng}`);
@@ -54,7 +50,10 @@ const Index = () => {
     const isSearchOpen = searchQuery.trim().length > 0;
 
     return (
-        <div className="relative w-full h-[100dvh] min-h-screen overflow-hidden bg-[color:var(--app-bg)]">
+        <div
+            className="relative w-full h-[100dvh] min-h-screen overflow-hidden bg-[color:var(--app-bg)]"
+            data-theme={theme}
+        >
             <SiteHeader
                 showSearch={true}
                 searchQuery={searchQuery}

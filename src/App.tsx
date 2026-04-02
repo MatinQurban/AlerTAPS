@@ -6,27 +6,15 @@ import Devlog from "./pages/Devlog";
 import About from "./pages/About";
 import Feedback from "./pages/Feedback";
 import { Toaster } from "sonner";
-import { useEffect, useState } from "react";
 import type React from "react";
 
 const App = () => {
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
-
-  useEffect(() => {
-    const observer = new MutationObserver(() => {
-      const t = document.body.dataset.theme === "light" ? "light" : "dark";
-      setTheme(t);
-    });
-    observer.observe(document.body, { attributes: true, attributeFilter: ["data-theme"] });
-    return () => observer.disconnect();
-  }, []);
-
   return (
     <IdentityProvider>
       <ReportsProvider>
         <BrowserRouter>
           <Toaster
-            theme={theme}
+            theme="dark"
             position="top-center"
             toastOptions={{
               style: {
