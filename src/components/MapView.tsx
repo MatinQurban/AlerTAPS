@@ -3,6 +3,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useReports } from '../context/ReportsContext';
 import type { Report } from '../types/report';
+import { toast } from 'sonner';
 import {
     getBoundsForView,
     getCenterForView,
@@ -38,6 +39,10 @@ const MapView = ({
     const mapRef = useRef<L.Map | null>(null);
     const containerRef = useRef<HTMLDivElement>(null);
     const markersRef = useRef<L.LayerGroup | null>(null);
+    const userLocationLayerRef = useRef<L.LayerGroup | null>(null);
+    const userDotRef = useRef<L.CircleMarker | null>(null);
+    const userAccuracyRef = useRef<L.Circle | null>(null);
+    const geoWatchIdRef = useRef<number | null>(null);
     const lastAppliedCampusViewRef = useRef<CampusView | null>(null);
     const { reports } = useReports();
     const onMapClickRef = useRef(onMapClick);
@@ -111,11 +116,85 @@ const MapView = ({
 
         mapRef.current = map;
 
+        // User location (blue dot)
+        if ('geolocation' in navigator) {
+            geoWatchIdRef.current = navigator.geolocation.watchPosition(
+                (pos) => {
+                    const m = mapRef.current;
+                    if (!m) return;
+
+                    const lat = pos.coords.latitude;
+                    const lng = pos.coords.longitude;
+                    const accuracy = Math.max(0, pos.coords.accuracy ?? 0);
+
+                    if (!userLocationLayerRef.current) {
+                        userLocationLayerRef.current = L.layerGroup().addTo(m);
+                    }
+
+                    const dotColor = '#2563eb'; // blue-600
+                    const ringColor = 'rgba(37, 99, 235, 0.22)';
+
+                    if (!userDotRef.current) {
+                        userDotRef.current = L.circleMarker([lat, lng], {
+                            radius: 7,
+                            color: 'white',
+                            weight: 2,
+                            fillColor: dotColor,
+                            fillOpacity: 1,
+                        }).addTo(userLocationLayerRef.current);
+                    } else {
+                        userDotRef.current.setLatLng([lat, lng]);
+                    }
+
+                    if (!userAccuracyRef.current) {
+                        userAccuracyRef.current = L.circle([lat, lng], {
+                            radius: accuracy,
+                            color: dotColor,
+                            weight: 1,
+                            opacity: 0.35,
+                            fillColor: ringColor,
+                            fillOpacity: 0.45,
+                        }).addTo(userLocationLayerRef.current);
+                    } else {
+                        userAccuracyRef.current.setLatLng([lat, lng]);
+                        userAccuracyRef.current.setRadius(accuracy);
+                    }
+                },
+                (err) => {
+                    // Avoid spamming errors; only notify once per mount
+                    if (geoWatchIdRef.current === null) return;
+                    console.warn('[MapView] geolocation error', err);
+                    toast('Location unavailable', {
+                        description:
+                            err.code === err.PERMISSION_DENIED
+                                ? 'Enable location permissions to show your blue dot.'
+                                : 'Your device/browser could not provide location.',
+                    });
+                    if (geoWatchIdRef.current != null) {
+                        navigator.geolocation.clearWatch(geoWatchIdRef.current);
+                        geoWatchIdRef.current = null;
+                    }
+                },
+                {
+                    enableHighAccuracy: true,
+                    maximumAge: 10_000,
+                    timeout: 12_000,
+                }
+            );
+        }
+
         // Cleanup function to remove map when component unmounts
         return () => {
             map.off(); // Remove event listeners
+            if (geoWatchIdRef.current != null) {
+                navigator.geolocation.clearWatch(geoWatchIdRef.current);
+                geoWatchIdRef.current = null;
+            }
             mapRef.current = null;
             markersRef.current = null; // Reset so remounts (e.g. React Strict Mode) attach a new layer group to the new map
+            userLocationLayerRef.current = null;
+            userDotRef.current = null;
+            userAccuracyRef.current = null;
             map.remove(); // Properly remove the map instance
         };
     }, []);

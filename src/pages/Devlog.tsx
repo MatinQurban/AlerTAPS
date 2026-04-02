@@ -4,11 +4,12 @@ const Devlog = () => {
   const completed = `
 
 ----- From the test group: -----
-- [x] "Zooming in past 20 is buggy, map stops working; entire screen turns white" (to fix adjust maxZoom to 19 and give native max property).
+- [x] "Zooming in past 20 is buggy, map stops working; entire screen turns white" adjust maxZoom to 19 and give native max property.
 - [x] "No option for the regular white TAPs SUV" Added.
 - [x] "Not able to report from the coastal campus" Added coastal campus view and bounds.
 - [x] Light mode option
 - [x] "Buttons hard to reach on mobile" Updated positioning of buttons to be more accessible on mobile.
+- [x] "Some kind of personal location would help to understand where I'm standing" Added a small blue dot with an accuracy ring that represents the user's current gps location.
 --------------------------------
 
 - [x] Campus-locked map + bounds validation (initial)
