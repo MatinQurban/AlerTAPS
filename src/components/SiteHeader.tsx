@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertTriangle, Menu, Search, X } from "lucide-react";
 import SideMenu from "./SideMenu";
@@ -17,9 +17,32 @@ const SiteHeader = ({
   onSearchClear,
 }: SiteHeaderProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const headerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+
+    const setVar = () => {
+      const h = el.getBoundingClientRect().height;
+      document.documentElement.style.setProperty("--site-header-h", `${h}px`);
+    };
+
+    setVar();
+    const ro = new ResizeObserver(() => setVar());
+    ro.observe(el);
+
+    window.addEventListener("resize", setVar);
+    window.addEventListener("orientationchange", setVar);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", setVar);
+      window.removeEventListener("orientationchange", setVar);
+    };
+  }, []);
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-[900]">
+    <header ref={headerRef} className="fixed top-0 left-0 right-0 z-[900]">
       <div
         className={[
           "bg-[color:var(--surface)] backdrop-blur-xl border-b border-[color:var(--surface-border)]",

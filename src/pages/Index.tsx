@@ -74,7 +74,11 @@ const Index = () => {
                 />
             </main>
 
-            <div className="absolute top-28 md:top-[4.75rem] right-3 z-[850] pointer-events-auto flex items-center gap-2">
+            {/* Map controls: pinned below header (mobile-safe) */}
+            <div
+                className="fixed right-3 z-[850] pointer-events-auto flex items-center gap-2"
+                style={{ top: "calc(var(--site-header-h, 96px) + 0.75rem)" }}
+            >
                 <button
                     type="button"
                     onClick={() =>
@@ -113,13 +117,19 @@ const Index = () => {
             </div>
 
             {isLoading ? (
-                <div className="absolute top-3 md:top-[72px] left-3 md:left-4 z-[850] px-3 py-2 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xl text-xs text-white/70">
+                <div
+                    className="fixed left-3 md:left-4 z-[850] px-3 py-2 rounded-2xl bg-[color:var(--surface)] border border-[color:var(--surface-border)] backdrop-blur-xl text-xs text-[color:var(--app-text-dim)]"
+                    style={{ top: "calc(var(--site-header-h, 96px) + 0.75rem)" }}
+                >
                     Loading reports...
                 </div>
             ) : null}
 
             {isError && errorMessage ? (
-                <div className="absolute top-3 md:top-[72px] left-3 md:left-4 z-[850] px-3 py-2 rounded-2xl bg-red-500/15 border border-red-500/30 backdrop-blur-xl text-xs text-red-200">
+                <div
+                    className="fixed left-3 md:left-4 z-[850] px-3 py-2 rounded-2xl bg-red-500/15 border border-red-500/30 backdrop-blur-xl text-xs text-[color:var(--app-text)]"
+                    style={{ top: "calc(var(--site-header-h, 96px) + 0.75rem)" }}
+                >
                     {errorMessage}
                 </div>
             ) : null}

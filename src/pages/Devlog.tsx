@@ -18,6 +18,7 @@ const Devlog = () => {
 - [x] Soft marker placement bounds, prevents placing markers outside campus area (like in fkn Tahiti, that was a headache. don't ask).
 - [x] Delete reports, only can be done by person who submitted the report
 - [x] Search function... kinda
+- [x] More mobile friendly UI/responsive design
 `;
 
   const todo = `
