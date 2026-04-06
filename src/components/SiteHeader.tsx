@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { AlertTriangle, Menu, Search, X } from "lucide-react";
 import SideMenu from "./SideMenu";
 
@@ -9,6 +9,17 @@ interface SiteHeaderProps {
   onSearchQueryChange?: (next: string) => void;
   onSearchClear?: () => void;
 }
+
+const navActiveUnderline =
+  "underline decoration-[hsl(37_95%_55%)] decoration-2 underline-offset-[6px]";
+
+const desktopNavClass = ({ isActive }: { isActive: boolean }) =>
+  [
+    "px-3 py-2 rounded-xl hover:bg-black/5 border border-transparent transition-colors",
+    isActive
+      ? `text-[color:var(--app-text)] ${navActiveUnderline}`
+      : "text-[color:var(--app-text-dim)]",
+  ].join(" ");
 
 const SiteHeader = ({
   showSearch = true,
@@ -159,31 +170,16 @@ const SiteHeader = ({
             </div>
 
             {/* Desktop Nav */}
-            <nav className="flex flex-wrap items-center gap-2 text-sm font-medium text-[color:var(--app-text-dim)]">
-            <Link
-              to="/"
-              className="px-3 py-2 rounded-xl hover:bg-black/5 border border-transparent transition-colors"
-            >
+            <nav className="flex flex-wrap items-center gap-2 text-sm font-medium">
+            <NavLink to="/" end className={desktopNavClass}>
               Map
-            </Link>
-            <Link
-              to="/devlog"
-              className="px-3 py-2 rounded-xl hover:bg-black/5 border border-transparent transition-colors"
-            >
+            </NavLink>
+            <NavLink to="/devlog" className={desktopNavClass}>
               DevNotes
-            </Link>
-            <Link
-              to="/about"
-              className="px-3 py-2 rounded-xl hover:bg-black/5 border border-transparent transition-colors"
-            >
-              About
-            </Link>
-            <Link
-              to="/feedback"
-              className="px-3 py-2 rounded-xl hover:bg-black/5 border border-transparent transition-colors"
-            >
-              Feedback / Contact
-            </Link>
+            </NavLink>
+            <NavLink to="/feedback" className={desktopNavClass}>
+              Feedback
+            </NavLink>
             </nav>
           </div>
         </div>
