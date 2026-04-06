@@ -9,7 +9,7 @@ export type CampusView = "main" | "coastal";
 export const MAIN_CAMPUS_BOUNDS = {
   south: 36.980,
   west: -122.075,
-  north: 37.005,
+  north: 37.014,
   east: -122.045,
 } as const;
 

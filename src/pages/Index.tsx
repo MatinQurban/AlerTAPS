@@ -6,6 +6,7 @@ import SiteHeader from "../components/SiteHeader";
 import ReportSearchDrawer from "../components/ReportSearchDrawer";
 import ReportDetailsDrawer from "../components/ReportDetailsDrawer";
 import MapInstructionsPanel from "../components/MapInstructionsPanel";
+import RecentReportsPanel from "../components/RecentReportsPanel";
 import type { NewReport } from "../types/report";
 import type { Report } from "../types/report";
 import { toast } from "sonner";
@@ -20,6 +21,7 @@ const Index = () => {
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedReport, setSelectedReport] = useState<Report | null>(null);
     const [instructionsOpen, setInstructionsOpen] = useState(false);
+    const [recentReportsOpen, setRecentReportsOpen] = useState(false);
 
     const handleMapClick = useCallback((lat: number, lng: number) => {
         console.log(`TAPS Sighting Reported at Latitude: ${lat}, Longitude: ${lng}`);
@@ -116,6 +118,17 @@ const Index = () => {
                     {theme === "dark" ? "Light" : "Dark"}
                 </button>
             </div>
+
+            <RecentReportsPanel
+                open={recentReportsOpen}
+                onToggle={() => setRecentReportsOpen((v) => !v)}
+                reports={reports}
+                isLoading={isLoading}
+                onSelectReport={(r) => {
+                    setSelectedReport(r);
+                    setRecentReportsOpen(false);
+                }}
+            />
 
             <MapInstructionsPanel
                 open={instructionsOpen}
