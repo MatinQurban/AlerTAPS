@@ -2,6 +2,7 @@ import Drawer from "./Drawer";
 import type { Report } from "../types/report";
 import { useReports } from "../context/ReportsContext";
 import { toast } from "sonner";
+import { formatSightingPlace } from "../utils/campusLots";
 
 function formatAge(ts: number) {
   const deltaMs = Date.now() - ts;
@@ -31,6 +32,8 @@ const ReportDetailsDrawer = ({
 
   if (!report) return null;
 
+  const place = formatSightingPlace(report.lat, report.lng);
+
   return (
     <Drawer
       isOpen={isOpen}
@@ -53,9 +56,11 @@ const ReportDetailsDrawer = ({
                 {report.reportedBy}
               </span>
             </p>
-            <p className="mt-2 text-xs text-[color:var(--app-text-dim)]">
-              {formatAge(report.timestamp)} • Lat {report.lat.toFixed(4)}, Lng{" "}
-              {report.lng.toFixed(4)}
+            <p className="mt-2 text-xs text-[color:var(--app-text)]/90">
+              {formatAge(report.timestamp)} · {place.primary}
+            </p>
+            <p className="mt-0.5 text-[11px] text-[color:var(--app-text-dim)]">
+              {place.coordinates}
             </p>
           </div>
           <div className="text-right">

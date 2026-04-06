@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useIdentity } from '../context/IdentityContext';
 import type { NewReport } from '../types/report';
 import Drawer from './Drawer';
 import { AlertTriangle } from 'lucide-react';
 import { isInCampusBounds, type CampusView } from '../utils/campusBounds';
+import { formatSightingPlace } from '../utils/campusLots';
 import { toast } from 'sonner';
 
 interface ReportFormProps {
@@ -19,6 +20,11 @@ const ReportForm = ({ isOpen, onClose, lat, lng, campusView, onSubmit }: ReportF
     const [type, setType] = useState('TAPS SUV');
     const { identity, incrementReportCount } = useIdentity();
 
+    const placePreview = useMemo(() => {
+        if (lat == null || lng == null) return null;
+        return formatSightingPlace(lat, lng, { campus: campusView });
+    }, [lat, lng, campusView]);
+
     return (
       <Drawer isOpen={isOpen} onClose={onClose} title="Report Sighting">
         <div className="flex items-start gap-3">
@@ -29,10 +35,15 @@ const ReportForm = ({ isOpen, onClose, lat, lng, campusView, onSubmit }: ReportF
             <p className="text-sm text-[color:var(--app-text)]/90 leading-snug">
               Tap the map to pick a location, then submit the sighting type.
             </p>
-            {lat != null && lng != null ? (
-              <p className="mt-2 text-xs text-[color:var(--app-text-dim)]">
-                Location: {lat.toFixed(4)}, {lng.toFixed(4)}
-              </p>
+            {placePreview ? (
+              <div className="mt-2 space-y-0.5">
+                <p className="text-xs text-[color:var(--app-text)]/90">
+                  {placePreview.primary}
+                </p>
+                <p className="text-[11px] text-[color:var(--app-text-dim)]">
+                  {placePreview.coordinates}
+                </p>
+              </div>
             ) : (
               <p className="mt-2 text-xs text-[color:var(--app-text-dim)]">Location not set.</p>
             )}

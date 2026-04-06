@@ -11,6 +11,7 @@ import {
     isInCampusBounds,
     type CampusView,
 } from '../utils/campusBounds';
+import { formatSightingPlace } from '../utils/campusLots';
 
 interface MapViewProps {
     // For things like grabbing clicks and adding markers
@@ -276,6 +277,7 @@ const MapView = ({
             const reportDate = new Date(timestamp);
             const ageInMinutes = (Date.now() - reportDate.getTime()) / (1000 * 60);
             const opacity = ageInMinutes < 20 ? 1 : Math.max(0.2, 1 - (ageInMinutes - 20) / 100); // Fade out after 20 min, fully gone at 2 hours
+            const place = formatSightingPlace(report.lat, report.lng);
 
             // console.log(`Opacity for report at ${report.lat}, ${report.lng} is ${opacity.toFixed(2)} (age: ${ageInMinutes.toFixed(1)} min)`);
             console.log('[MapView] add marker', report);
@@ -319,6 +321,10 @@ const MapView = ({
                   </div>
                   <div style="margin-top: 6px; font-size: 12px; color: ${themeRef.current === 'light' ? 'rgba(15,23,42,0.70)' : 'rgba(255,255,255,0.78)'};">
                     Reported by: <span style="color: ${themeRef.current === 'light' ? 'rgba(15,23,42,0.92)' : 'rgba(255,255,255,0.92)'}; font-weight: 600;">${escapeHtml(report.reportedBy)}</span>
+                  </div>
+                  <div style="margin-top: 6px; font-size: 11px; color: ${themeRef.current === 'light' ? 'rgba(15,23,42,0.62)' : 'rgba(255,255,255,0.68)'};">
+                    ${escapeHtml(place.primary)}<br/>
+                    <span style="font-size: 10px;">${escapeHtml(place.coordinates)}</span>
                   </div>
                 </div>
               `);

@@ -1,10 +1,21 @@
-import { Link } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import { X } from "lucide-react";
 
 interface SideMenuProps {
   isOpen: boolean;
   onClose: () => void;
 }
+
+const navActiveUnderline =
+  "underline decoration-[hsl(37_95%_55%)] decoration-2 underline-offset-8";
+
+const drawerNavClass = ({ isActive }: { isActive: boolean }) =>
+  [
+    "px-4 py-3 rounded-2xl hover:bg-black/5 border border-[color:var(--surface-border)] font-semibold transition-colors",
+    isActive
+      ? `text-[color:var(--app-text)] ${navActiveUnderline}`
+      : "text-[color:var(--app-text)]/85",
+  ].join(" ");
 
 const SideMenu = ({ isOpen, onClose }: SideMenuProps) => {
   if (!isOpen) return null;
@@ -43,34 +54,15 @@ const SideMenu = ({ isOpen, onClose }: SideMenuProps) => {
         </div>
 
         <nav className="mt-4 flex flex-col gap-2">
-          <Link
-            to="/"
-            onClick={onClose}
-            className="px-4 py-3 rounded-2xl hover:bg-black/5 border border-[color:var(--surface-border)] text-[color:var(--app-text)]/85 font-semibold"
-          >
+          <NavLink to="/" end onClick={onClose} className={drawerNavClass}>
             Map
-          </Link>
-          <Link
-            to="/devlog"
-            onClick={onClose}
-            className="px-4 py-3 rounded-2xl hover:bg-black/5 border border-[color:var(--surface-border)] text-[color:var(--app-text)]/85 font-semibold"
-          >
+          </NavLink>
+          <NavLink to="/devlog" onClick={onClose} className={drawerNavClass}>
             DevNotes
-          </Link>
-          <Link
-            to="/about"
-            onClick={onClose}
-            className="px-4 py-3 rounded-2xl hover:bg-black/5 border border-[color:var(--surface-border)] text-[color:var(--app-text)]/85 font-semibold"
-          >
-            About
-          </Link>
-          <Link
-            to="/feedback"
-            onClick={onClose}
-            className="px-4 py-3 rounded-2xl hover:bg-black/5 border border-[color:var(--surface-border)] text-[color:var(--app-text)]/85 font-semibold"
-          >
+          </NavLink>
+          <NavLink to="/feedback" onClick={onClose} className={drawerNavClass}>
             Feedback / Contact
-          </Link>
+          </NavLink>
         </nav>
       </div>
     </div>

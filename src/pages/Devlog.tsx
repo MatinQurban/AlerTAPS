@@ -10,6 +10,7 @@ const Devlog = () => {
 - [x] Light mode option
 - [x] "Buttons hard to reach on mobile" Updated positioning of buttons to be more accessible on mobile.
 - [x] "Some kind of personal location would help to understand where I'm standing" Added a small blue dot with an accuracy ring that represents the user's current gps location.
+- [x] Instructions panel
 --------------------------------
 
 - [x] Campus-locked map + bounds validation (initial)

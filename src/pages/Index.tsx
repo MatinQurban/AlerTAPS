@@ -5,6 +5,7 @@ import ReportForm from "../components/ReportForm";
 import SiteHeader from "../components/SiteHeader";
 import ReportSearchDrawer from "../components/ReportSearchDrawer";
 import ReportDetailsDrawer from "../components/ReportDetailsDrawer";
+import MapInstructionsPanel from "../components/MapInstructionsPanel";
 import type { NewReport } from "../types/report";
 import type { Report } from "../types/report";
 import { toast } from "sonner";
@@ -18,6 +19,7 @@ const Index = () => {
     const [activeCoords, setActiveCoords] = useState<{ lat: number; lng: number } | null>(null);
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedReport, setSelectedReport] = useState<Report | null>(null);
+    const [instructionsOpen, setInstructionsOpen] = useState(false);
 
     const handleMapClick = useCallback((lat: number, lng: number) => {
         console.log(`TAPS Sighting Reported at Latitude: ${lat}, Longitude: ${lng}`);
@@ -114,6 +116,11 @@ const Index = () => {
                     {theme === "dark" ? "Light" : "Dark"}
                 </button>
             </div>
+
+            <MapInstructionsPanel
+                open={instructionsOpen}
+                onToggle={() => setInstructionsOpen((v) => !v)}
+            />
 
             {isLoading ? (
                 <div
