@@ -8,9 +8,9 @@ export type CampusView = "main" | "coastal";
 /** UCSC main (hill) campus — rough bounding box */
 export const MAIN_CAMPUS_BOUNDS = {
   south: 36.980,
-  west: -122.08,
-  north: 37.01,
-  east: -122.04,
+  west: -122.075,
+  north: 37.005,
+  east: -122.045,
 } as const;
 
 /** UCSC Coastal Campus — around 36.95149° N, 122.06545° W */

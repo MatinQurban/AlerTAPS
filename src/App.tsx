@@ -3,7 +3,6 @@ import { ReportsProvider } from "./context/ReportsContext";
 import Index from "./pages/Index";
 import { IdentityProvider } from "./context/IdentityContext";
 import Devlog from "./pages/Devlog";
-import About from "./pages/About";
 import Feedback from "./pages/Feedback";
 import { Toaster } from "sonner";
 import type React from "react";
@@ -28,7 +27,6 @@ const App = () => {
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/devlog" element={<Devlog />} />
-            <Route path="/about" element={<About />} />
             <Route path="/feedback" element={<Feedback />} />
           </Routes>
         </BrowserRouter>
