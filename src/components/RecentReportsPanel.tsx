@@ -1,20 +1,23 @@
 import { ChevronDown, ChevronUp, List } from "lucide-react";
 import type { Report } from "../types/report";
+import { formatSightingPlace } from "../utils/campusLots";
 
-function formatAge(ts: number) {
-  const deltaMs = Date.now() - ts;
-  const mins = Math.floor(deltaMs / 60000);
-  if (mins < 60) return `${Math.max(0, mins)} min ago`;
-  const hours = Math.floor(mins / 60);
-  if (hours < 48) return `${hours} hr ago`;
-  const days = Math.floor(hours / 24);
-  return `${days}d ago`;
+/** When the report was filed — clock time (reports are ≤2h old). */
+function formatReportedTime(ts: number) {
+  return new Date(ts).toLocaleTimeString(undefined, {
+    hour: "numeric",
+    minute: "2-digit",
+  });
 }
+
+/** Leave ~5.75rem on the right for Leaflet zoom (bottom-right) + margin — panel stays bottom-left. */
+const PANEL_WIDTH =
+  "w-[min(42rem,calc(100vw-0.75rem-5.75rem-env(safe-area-inset-right,0px)))]";
 
 const panelMaxHeight =
   "max-h-[calc(100dvh-var(--site-header-h,6rem)-0.5rem-max(0.75rem,env(safe-area-inset-bottom,0px)))]";
 const listScrollMaxHeight =
-  "max-h-[calc(100dvh-var(--site-header-h,6rem)-0.5rem-max(0.75rem,env(safe-area-inset-bottom,0px))-3.25rem)]";
+  "max-h-[calc(100dvh-var(--site-header-h,6rem)-0.5rem-max(0.75rem,env(safe-area-inset-bottom,0px))-3.5rem)]";
 
 interface RecentReportsPanelProps {
   open: boolean;
@@ -37,7 +40,7 @@ const RecentReportsPanel = ({
     <div
       className={[
         "fixed left-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[830] pointer-events-auto",
-        "max-w-md w-[min(28rem,calc((100vw-2.5rem)/2))] sm:w-[min(28rem,calc((100vw-3rem)/2))]",
+        PANEL_WIDTH,
         panelMaxHeight,
       ].join(" ")}
     >
@@ -47,7 +50,7 @@ const RecentReportsPanel = ({
           onClick={onToggle}
           aria-expanded={false}
           aria-controls="recent-reports-content"
-          className="flex items-center gap-2 rounded-2xl bg-[color:var(--surface-strong)] border border-[color:var(--surface-border)] backdrop-blur-xl shadow-lg px-3 py-2.5 hover:bg-[color:var(--surface-hover)] active:bg-[color:var(--surface-press)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(37_95%_55%)]/50"
+          className="flex items-center gap-2 rounded-2xl bg-[color:var(--surface-strong)] border border-[color:var(--surface-border)] backdrop-blur-xl shadow-lg px-4 py-3 min-w-[10rem] hover:bg-[color:var(--surface-hover)] active:bg-[color:var(--surface-press)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(37_95%_55%)]/50"
           aria-label="Recent reports"
         >
           <List
@@ -61,13 +64,13 @@ const RecentReportsPanel = ({
           <ChevronDown size={16} className="shrink-0 text-[color:var(--app-text-dim)]" />
         </button>
       ) : (
-        <div className="rounded-2xl bg-[color:var(--surface-strong)] border border-[color:var(--surface-border)] backdrop-blur-xl shadow-lg overflow-hidden flex flex-col max-h-full">
+        <div className="rounded-2xl bg-[color:var(--surface-strong)] border border-[color:var(--surface-border)] backdrop-blur-xl shadow-lg overflow-hidden flex flex-col max-h-full min-w-0">
           <button
             type="button"
             onClick={onToggle}
             aria-expanded={true}
             aria-controls="recent-reports-content"
-            className="w-full flex items-center justify-between gap-3 px-3 py-2.5 text-left hover:bg-[color:var(--surface-hover)] active:bg-[color:var(--surface-press)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(37_95%_55%)]/50 shrink-0"
+            className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left hover:bg-[color:var(--surface-hover)] active:bg-[color:var(--surface-press)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(37_95%_55%)]/50 shrink-0"
           >
             <span className="flex items-center gap-2 min-w-0">
               <List
@@ -75,7 +78,7 @@ const RecentReportsPanel = ({
                 className="shrink-0 text-[hsl(37_95%_55%)]"
                 aria-hidden
               />
-              <span className="text-sm font-semibold text-[color:var(--app-text)] truncate">
+              <span className="text-base font-semibold text-[color:var(--app-text)] truncate">
                 Recent Reports
               </span>
             </span>
@@ -85,7 +88,7 @@ const RecentReportsPanel = ({
           <div
             id="recent-reports-content"
             className={[
-              "overflow-y-auto overscroll-contain px-3 pb-3 pt-0 border-t border-[color:var(--surface-border)]",
+              "overflow-y-auto overscroll-contain px-4 pb-4 pt-0 border-t border-[color:var(--surface-border)]",
               listScrollMaxHeight,
             ].join(" ")}
           >
@@ -98,29 +101,28 @@ const RecentReportsPanel = ({
                 No active reports in the last 2 hours.
               </p>
             ) : (
-              <ul className="mt-2 space-y-1.5">
+              <ul className="mt-2 space-y-2">
                 {sorted.map((r) => (
                   <li key={r.id}>
                     <button
                       type="button"
                       onClick={() => onSelectReport(r)}
-                      className="w-full text-left rounded-xl px-2 py-2 hover:bg-[color:var(--surface-hover)] active:bg-[color:var(--surface-press)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(37_95%_55%)]/40"
+                      className="w-full text-left rounded-xl px-3 py-2.5 hover:bg-[color:var(--surface-hover)] active:bg-[color:var(--surface-press)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(37_95%_55%)]/40"
                     >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="inline-flex w-1.5 h-1.5 rounded-full bg-[hsl(37_95%_55%)] shrink-0 mt-1.5" />
-                            <span className="text-xs font-semibold text-[color:var(--app-text)] truncate">
-                              🚨 {r.type}
-                            </span>
-                          </div>
-                          <div className="mt-0.5 pl-3 text-[11px] text-[color:var(--app-text-dim)] truncate">
-                            {r.reportedBy}
-                          </div>
+                      <div className="min-w-0">
+                        <div className="flex items-start gap-2 min-w-0">
+                          <span className="inline-flex w-2 h-2 rounded-full bg-[hsl(37_95%_55%)] shrink-0 mt-1.5" />
+                          <span className="text-sm font-semibold text-[color:var(--app-text)] leading-snug line-clamp-3">
+                            {formatSightingPlace(r.lat, r.lng).primary}
+                          </span>
                         </div>
-                        <span className="text-[11px] text-[color:var(--app-text-dim)] whitespace-nowrap shrink-0 tabular-nums">
-                          {formatAge(r.timestamp)}
-                        </span>
+                        <p className="mt-1 pl-4 text-xs text-[color:var(--app-text-dim)] truncate">
+                          <span className="tabular-nums">
+                            {formatReportedTime(r.timestamp)}
+                          </span>
+                          {" · "}
+                          {r.reportedBy}
+                        </p>
                       </div>
                     </button>
                   </li>
