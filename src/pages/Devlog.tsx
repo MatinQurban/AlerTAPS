@@ -11,6 +11,12 @@ const Devlog = () => {
 - [x] "Buttons hard to reach on mobile" Updated positioning of buttons to be more accessible on mobile.
 - [x] "Some kind of personal location would help to understand where I'm standing" Added a small blue dot with an accuracy ring that represents the user's current gps location.
 - [x] Instructions panel
+- [x] Map snaps and acts weird at certain zoom levels; adjusted campus bounds to be more ammenable to mobile
+- [x] "Something to tell me which parking lot they're in" Added text box to each reports info drawer that shows the lot name.
+- [x] recent reports; list of reports; show recent activity; etc etc; Added report panel to the bottom left
+- [ ! ] "Notifications" -- current quest
+- [x] Map Laggy in app mode - cache tiles and markers in app memory so they don't have to be reloaded every time.
+- [x] Geolocation request errors (especially on pwa mode!!) - changed how geolocation is requested (promise + await mitigation); added error handling
 --------------------------------
 
 - [x] Campus-locked map + bounds validation (initial)
@@ -22,16 +28,22 @@ const Devlog = () => {
 - [x] Delete reports, only can be done by person who submitted the report
 - [x] Search function... kinda
 - [x] More mobile friendly UI/responsive design
+- [x] Marker clustering at lower zoom levels.. added "report here as well" to still allow users to report on the same area as other markers.
+- [x] Convert “Sighted at {LAT, LONG}” to “Sighted at {Lot Name}." (eg: "Sighted at East Remote") Can still have lat long but want to make it user friendlier. 
+      Created bounding boxes of lots. If report is outside the box, “sighed *near* {lot name}" (eg: "sighed *near* East Remote")
+- [x] Recent Report panel on the bottom: show recent activity / history; information about the reports in the area in a list chungus.
+- [x] User rate limits: stopped the worry of "a troll bust all over the map with like 10 morbillion reports at once"
+- [x] PWA mode! now you can "install" the website as an app on your phone and use it from the homescreen.. notifications are very close.
+- [x] QOL: Added an "Enable Location" button. So now it doesn't auto ask the user for their location right as the page loads. "Thanks for the popup right as I loaded the page"
+
 `;
 
   const todo = `
 - Better marker UI, rn its just the alarm emoji lmfao (make custom SVG, category colors)
 
-- Instructions on how to use the site durr of course
+- [x] Marker clustering at lower zoom levels.. either consolidate or don't allow clicks of others' markers
 
-- Marker clustering at lower zoom levels.. either consolidate or don't allow clicks of others' markers
-
-- Report details menu on the side: show recent activity / history
+- [x] Report details menu on the side: show recent activity / history
 
 - Improve search
 
@@ -41,18 +53,24 @@ const Devlog = () => {
 
 - Forum on the contact/feedback page so people can interact with eachothers ideas' (maybe only for the test group)
 
-- Probably not smart putting this here but add security limits; don't let a troll bust all over the map with like 10 morbillion reports at once
+- [x] Probably not smart putting this here but add security limits; don't let a troll bust all over the map with like 10 morbillion reports at once
+
+- Notifications using PWA and firebase cloud messaging cross capabilities. Will only be available on app version.
+      - User guide on how to get the app version / bookmark and add to homescreen (PWA Mode). 
+
+      - Non-app vesrion? Either web push notifications or external platform (phone nm, email, discord server? , 'ntfy' group notifications notifications.
 `;
 
   const ideas = `
-- Figure out how to turn this into an app, nobody wants to go to a website to do this, should be mobile/phone accessible. Make website/app sync
+- [ kinda done?.. x ]Figure out how to turn this into an app, nobody wants to go to a website to do this, should be mobile/phone accessible. Make website/app sync
+      - If users want a real iOS/Android app, ai says "Capacitor" is a useful wrapper that will let me keep most of the code the same. For App store fees 100 buckaroos per year... add a donate button? D'x
 
 - Scrape social media for taps reports and auto report on the site?
 
 - Gamification/Socialization; If people find a report is more/less trustworthy they can upvote it, maybe have gradient colors based on trustworthiness score. Rank trustworthy reporters (comes later if I decide to make ppl log in)
 
 - Map is hard to read, highlight parking structures or add an indicator somehow
-    - Convert “Sighted at {LAT, LONG}” to “Sighted at East Remote”. Can still have lat long but want to make it user friendlier. Create bounding boxes of lots? If report is outside the box, “sighed *near* east remote”
+    - [x] Convert “Sighted at {LAT, LONG}” to “Sighted at East Remote”. Can still have lat long but want to make it user friendlier. Create bounding boxes of lots? If report is outside the box, “sighed *near* east remote”
 
 - Figure out a better identity/user system. I don't want to make people login, but I also don't want 100% anonymous posts. Pseudo name for each person? Auto-generate? How would I keep track of people if they don't tie themselves to an account? Is this how cookies work? More research required.
 
