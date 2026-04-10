@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useReports } from '../context/ReportsContext';
@@ -24,11 +24,15 @@ interface MapViewProps {
     onReportClick?: (report: Report) => void;
 }
 
+export type MapViewHandle = {
+    requestGeolocation: () => void;
+};
+
 function escapeHtml(s: string) {
     return s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
-const MapView = ({
+const MapView = forwardRef<MapViewHandle, MapViewProps>(({
     onMapClick,
     onInvalidMapClick,
     campusView,
@@ -36,7 +40,7 @@ const MapView = ({
     searchQuery,
     selectedReport,
     onReportClick,
-}: MapViewProps) => {
+}: MapViewProps, ref) => {
     const mapRef = useRef<L.Map | null>(null);
     const containerRef = useRef<HTMLDivElement>(null);
     const markersRef = useRef<L.LayerGroup | null>(null);
@@ -51,6 +55,12 @@ const MapView = ({
     const campusViewRef = useRef(campusView);
     const themeRef = useRef(theme);
     const tileLayerRef = useRef<L.TileLayer | null>(null);
+    const hasShownLocationErrorRef = useRef(false);
+    const startGeoRef = useRef<((forcePrompt: boolean) => void) | null>(null);
+
+    useImperativeHandle(ref, () => ({
+        requestGeolocation: () => startGeoRef.current?.(true),
+    }), []);
 
     useEffect(() => {
         onMapClickRef.current = onMapClick;
@@ -117,8 +127,28 @@ const MapView = ({
 
         mapRef.current = map;
 
-        // User location (blue dot)
-        if ('geolocation' in navigator) {
+        function startGeolocationWatch(forcePrompt: boolean) {
+            if (!('geolocation' in navigator)) return;
+
+            // iOS requires geolocation to be triggered directly from a user gesture.
+            // So when forcePrompt=true, do NOT await anything before calling watchPosition().
+            if (!forcePrompt) {
+                void (async () => {
+                    try {
+                        const perms = (navigator as unknown as {
+                            permissions?: { query?: (desc: { name: 'geolocation' }) => Promise<{ state: string }> };
+                        }).permissions;
+                        const state = await perms?.query?.({ name: 'geolocation' });
+                        if (state?.state === 'denied') return;
+                        if (state?.state !== 'granted') return;
+                        startGeolocationWatch(true);
+                    } catch {
+                        // If we can't check permissions, don't auto-start.
+                    }
+                })();
+                return;
+            }
+
             geoWatchIdRef.current = navigator.geolocation.watchPosition(
                 (pos) => {
                     const m = mapRef.current;
@@ -160,17 +190,29 @@ const MapView = ({
                         userAccuracyRef.current.setLatLng([lat, lng]);
                         userAccuracyRef.current.setRadius(accuracy);
                     }
+
+                    window.dispatchEvent(
+                        new CustomEvent('alertaps:geo', { detail: { state: 'granted' as const } })
+                    );
                 },
                 (err) => {
                     // Avoid spamming errors; only notify once per mount
                     if (geoWatchIdRef.current === null) return;
                     console.warn('[MapView] geolocation error', err);
-                    toast('Location unavailable', {
-                        description:
-                            err.code === err.PERMISSION_DENIED
-                                ? 'Enable location permissions to show your blue dot.'
-                                : 'Your device/browser could not provide location.',
-                    });
+                    if (!hasShownLocationErrorRef.current) {
+                        hasShownLocationErrorRef.current = true;
+                        toast('Location unavailable', {
+                            description:
+                                err.code === err.PERMISSION_DENIED
+                                    ? 'Enable location permissions to show your blue dot.'
+                                    : 'Your device/browser could not provide location.',
+                        });
+                    }
+                    if (err.code === err.PERMISSION_DENIED) {
+                        window.dispatchEvent(
+                            new CustomEvent('alertaps:geo', { detail: { state: 'denied' as const } })
+                        );
+                    }
                     if (geoWatchIdRef.current != null) {
                         navigator.geolocation.clearWatch(geoWatchIdRef.current);
                         geoWatchIdRef.current = null;
@@ -184,6 +226,9 @@ const MapView = ({
             );
         }
 
+        startGeoRef.current = startGeolocationWatch;
+        startGeolocationWatch(false);
+
         // Cleanup function to remove map when component unmounts
         return () => {
             map.off(); // Remove event listeners
@@ -196,6 +241,7 @@ const MapView = ({
             userLocationLayerRef.current = null;
             userDotRef.current = null;
             userAccuracyRef.current = null;
+            startGeoRef.current = null;
             map.remove(); // Properly remove the map instance
         };
     }, []);
@@ -338,6 +384,6 @@ const MapView = ({
     }, [visibleReports, onReportClick]); // Re-run this effect whenever visible reports change
 
     return <div ref={containerRef} className="w-full h-full min-h-[500px]" />;
-};
+});
 
 export default MapView;

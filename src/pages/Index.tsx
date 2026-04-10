@@ -1,6 +1,6 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useReports } from "../context/ReportsContext";
-import MapView from "../components/MapView";
+import MapView, { type MapViewHandle } from "../components/MapView";
 import ReportForm from "../components/ReportForm";
 import SiteHeader from "../components/SiteHeader";
 import ReportSearchDrawer from "../components/ReportSearchDrawer";
@@ -22,6 +22,47 @@ const Index = () => {
     const [selectedReport, setSelectedReport] = useState<Report | null>(null);
     const [instructionsOpen, setInstructionsOpen] = useState(false);
     const [recentReportsOpen, setRecentReportsOpen] = useState(false);
+    const mapRef = useRef<MapViewHandle | null>(null);
+    const [geoPermission, setGeoPermission] = useState<
+        "granted" | "denied" | "prompt" | "unknown"
+    >("unknown");
+
+    useEffect(() => {
+        let cancelled = false;
+
+        const updateFromPermissionsApi = async () => {
+            try {
+                const perms = (navigator as unknown as {
+                    permissions?: {
+                        query?: (desc: { name: "geolocation" }) => Promise<{ state: string }>;
+                    };
+                }).permissions;
+                const res = await perms?.query?.({ name: "geolocation" });
+                if (cancelled) return;
+                if (res?.state === "granted" || res?.state === "denied" || res?.state === "prompt") {
+                    setGeoPermission(res.state as "granted" | "denied" | "prompt");
+                } else {
+                    setGeoPermission("unknown");
+                }
+            } catch {
+                if (!cancelled) setGeoPermission("unknown");
+            }
+        };
+
+        void updateFromPermissionsApi();
+
+        const onGeoEvent = (e: Event) => {
+            const ce = e as CustomEvent<{ state?: "granted" | "denied" }>;
+            const s = ce.detail?.state;
+            if (s === "granted" || s === "denied") setGeoPermission(s);
+        };
+        window.addEventListener("alertaps:geo", onGeoEvent as EventListener);
+
+        return () => {
+            cancelled = true;
+            window.removeEventListener("alertaps:geo", onGeoEvent as EventListener);
+        };
+    }, []);
 
     const handleMapClick = useCallback((lat: number, lng: number) => {
         console.log(`TAPS Sighting Reported at Latitude: ${lat}, Longitude: ${lng}`);
@@ -65,8 +106,34 @@ const Index = () => {
                 onSearchClear={() => setSearchQuery("")}
             />
 
+            {geoPermission !== "granted" ? (
+                <div
+                    className="fixed left-3 md:left-4 z-[850] pointer-events-auto"
+                    style={{ top: "calc(var(--site-header-h, 96px) + 0.75rem)" }}
+                >
+                    <button
+                        type="button"
+                        onClick={() => {
+                            mapRef.current?.requestGeolocation();
+                        }}
+                        className={[
+                            "px-3 py-2 rounded-2xl",
+                            "bg-[color:var(--surface)] border border-[color:var(--surface-border)] backdrop-blur-xl",
+                            "text-xs font-semibold text-[color:var(--app-text)] shadow-lg",
+                            "hover:bg-[color:var(--surface-hover)] active:bg-[color:var(--surface-press)] transition-colors",
+                            "focus:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(37_95%_55%)]/50",
+                            "max-w-[calc(100vw-1.5rem)]",
+                        ].join(" ")}
+                        aria-label="Enable location"
+                    >
+                        Enable location
+                    </button>
+                </div>
+            ) : null}
+
             <main className="absolute inset-0 z-0">
                 <MapView
+                    ref={mapRef}
                     onMapClick={handleMapClick}
                     onInvalidMapClick={handleInvalidMapClick}
                     campusView={campusView}
