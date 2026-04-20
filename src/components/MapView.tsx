@@ -57,6 +57,7 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(({
     const tileLayerRef = useRef<L.TileLayer | null>(null);
     const hasShownLocationErrorRef = useRef(false);
     const startGeoRef = useRef<((forcePrompt: boolean) => void) | null>(null);
+    const didInvalidateAfterFirstGeoRef = useRef(false);
 
     useImperativeHandle(ref, () => ({
         requestGeolocation: () => startGeoRef.current?.(true),
@@ -191,6 +192,11 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(({
                         userAccuracyRef.current.setRadius(accuracy);
                     }
 
+                    if (!didInvalidateAfterFirstGeoRef.current) {
+                        didInvalidateAfterFirstGeoRef.current = true;
+                        m.invalidateSize({ animate: false });
+                    }
+
                     window.dispatchEvent(
                         new CustomEvent('alertaps:geo', { detail: { state: 'granted' as const } })
                     );
@@ -229,8 +235,47 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(({
         startGeoRef.current = startGeolocationWatch;
         startGeolocationWatch(false);
 
+        const invalidate = () => {
+            map.invalidateSize({ animate: false });
+        };
+
+        // Leaflet caches tile layout against container pixel size. If we init before the
+        // layout is final (mobile URL bar, dvh, fixed header), half the pane stays gray
+        // until something triggers a resize — call invalidateSize when size actually changes.
+        const ro = new ResizeObserver(() => {
+            invalidate();
+        });
+        ro.observe(containerRef.current);
+
+        const onWinResize = () => invalidate();
+        window.addEventListener('resize', onWinResize);
+        window.addEventListener('orientationchange', onWinResize);
+        const vv = window.visualViewport;
+        vv?.addEventListener('resize', onWinResize);
+        vv?.addEventListener('scroll', onWinResize);
+
+        const onVisibility = () => {
+            if (document.visibilityState === 'visible') invalidate();
+        };
+        document.addEventListener('visibilitychange', onVisibility);
+
+        requestAnimationFrame(() => {
+            invalidate();
+            requestAnimationFrame(invalidate);
+        });
+        const t1 = window.setTimeout(invalidate, 100);
+        const t2 = window.setTimeout(invalidate, 400);
+
         // Cleanup function to remove map when component unmounts
         return () => {
+            window.clearTimeout(t1);
+            window.clearTimeout(t2);
+            ro.disconnect();
+            window.removeEventListener('resize', onWinResize);
+            window.removeEventListener('orientationchange', onWinResize);
+            vv?.removeEventListener('resize', onWinResize);
+            vv?.removeEventListener('scroll', onWinResize);
+            document.removeEventListener('visibilitychange', onVisibility);
             map.off(); // Remove event listeners
             if (geoWatchIdRef.current != null) {
                 navigator.geolocation.clearWatch(geoWatchIdRef.current);
@@ -242,6 +287,7 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(({
             userDotRef.current = null;
             userAccuracyRef.current = null;
             startGeoRef.current = null;
+            didInvalidateAfterFirstGeoRef.current = false;
             map.remove(); // Properly remove the map instance
         };
     }, []);
@@ -261,6 +307,7 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(({
             maxNativeZoom: 19,
             maxZoom: 19,
         }).addTo(map);
+        map.invalidateSize({ animate: false });
     }, [theme]);
 
     // Recenter and lock bounds when switching main ↔ coastal campus (not on first mount)
@@ -383,7 +430,7 @@ const MapView = forwardRef<MapViewHandle, MapViewProps>(({
 
     }, [visibleReports, onReportClick]); // Re-run this effect whenever visible reports change
 
-    return <div ref={containerRef} className="w-full h-full min-h-[500px]" />;
+    return <div ref={containerRef} className="w-full h-full min-h-0" />;
 });
 
 export default MapView;
